@@ -1,0 +1,29 @@
+{
+ "name": "We Are D- | Tropical Final",
+ "short_name": "We Are D-",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#121a2a",
+ "theme_color": "#121a2a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
