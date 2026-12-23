@@ -416,5 +416,10 @@ bg.appendChild(box);document.body.appendChild(bg);bg.onclick=function(e){if(e.ta
 btn.onclick=function(){if(ev){ev.prompt();ev=null}else help()}})();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"||location.hostname==="localhost"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+<script>/* عداد الأيقونة: app-open = فتح من الأيقونة ، app-install = تثبيت */
+(function(){function send(p,t,n){var g=window.goatcounter;if(g&&g.count){g.count({path:p,title:t,event:true});return}if((n||0)<20)setTimeout(function(){send(p,t,(n||0)+1)},500)}
+if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone)send("app-open","فتح من الأيقونة");
+window.addEventListener("appinstalled",function(){send("app-install","تثبيت الأيقونة")})})();
+</script>
 </body>
 </html>
