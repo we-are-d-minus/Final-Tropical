@@ -217,7 +217,7 @@ html.lt #qz .qcx b{color:#1c2940}html.lt #qz .qcg{color:var(--acd)}html.lt #qz .
 @keyframes updGlow{50%{box-shadow:0 0 18px rgba(47,155,255,.45)}}
 @keyframes updRing{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(18deg)}76%{transform:rotate(-15deg)}84%{transform:rotate(9deg)}92%{transform:rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){.upd-p,.upd-p:before,.upd-b{animation:none}}</style>
-<div class="upd" role="alert" dir="rtl"><div class="upd-p"><span class="upd-b">🔔</span><span>تم إضافة وضع <bdi>Sleep</bdi></span><bdi class="upd-n">UPDATE ✨</bdi></div></div>
+<div class="upd" role="alert" dir="rtl"><div class="upd-p"><span class="upd-b">🔔</span><span>تم إضافة وضع راحة العين</span><bdi class="upd-n">UPDATE ✨</bdi></div></div>
 <div class="upd" role="alert" dir="rtl" style="padding-top:4px"><div class="upd-p"><span class="upd-b">🔔</span><span>تم إضافة أسئلة سيمينار <bdi>Anemia</bdi></span><bdi class="upd-n">NEW ✨</bdi></div></div>
 <!-- ALERT END -->
 <style>
@@ -236,7 +236,7 @@ html.slp::after{content:"";position:fixed;inset:0;background:rgba(255,150,50,.16
 #mode .eye{display:none}html.slp #mode .eye{display:block}html.slp #mode .moon{display:none}
 </style>
 <button id="mode" type="button" aria-label="تبديل الوضع الفاتح والداكن" title="فاتح / داكن"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></button>
-<script>(function(){var R=document.documentElement,B=document.getElementById("mode"),M=["dark","light","sleep"],N={dark:"الليلي",light:"الفاتح",sleep:"Sleep"},i=0;
+<script>(function(){var R=document.documentElement,B=document.getElementById("mode"),M=["dark","light","sleep"],N={dark:"الليلي",light:"الفاتح",sleep:"راحة العين"},i=0;
 function set(){var m=M[i];R.classList.toggle("lt",m==="light");R.classList.toggle("slp",m==="sleep");var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=m==="light"?"#f7f9fc":m==="sleep"?"#1d1813":(R.style.getPropertyValue("--base")||"#22324d");B.title="الوضع الحالي: "+N[m];B.setAttribute("aria-label",B.title)}
 try{i=Math.max(0,M.indexOf(localStorage.getItem("sem5-mode")))}catch(e){}set();
 B.onclick=function(){i=(i+1)%3;set();try{localStorage.setItem("sem5-mode",M[i])}catch(e){}}})();</script>
