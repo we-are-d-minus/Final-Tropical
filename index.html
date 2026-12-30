@@ -354,7 +354,7 @@ var wh="<h2 style='font-size:14px;margin:0 0 6px'>التقدم الأسبوعي<
 ks.forEach(function(w){var p=pc(W[w]);wh+='<div class="wk"><b>أسبوع '+w+'</b><div class="bar"><i style="width:'+p+'%"></i></div><span>'+p+'% ('+W[w][0]+'/'+W[w][1]+')</span></div>'});
 if(!ks.length)wh+='<div class="sub" style="margin:0">اختار الأسبوع لكل موضوع من السهم ▾ وهتظهر هنا نسبة كل أسبوع</div>';
 var tb=document.getElementById("tabs");tb.innerHTML="";tb.style.display=D.length>1?"":"none";
-D.forEach(function(m,i){var b=document.createElement("button");b.className=i==cur?"on":"";b.innerHTML=m.n+"<small>"+pc(cnt(m))+"%</small>";b.onclick=function(){cur=i;render()};tb.appendChild(b)});
+D.forEach(function(m,i){var b=document.createElement("button");b.className=i==cur?"on":"";b.textContent=m.n;b.onclick=function(){cur=i;render()};tb.appendChild(b)});
 var v=document.getElementById("view");v.innerHTML="";
 var m=D[cur],c=cnt(m);
 if(!m.s.length){var em=document.createElement("div");em.className="card";em.style.cssText="text-align:center;color:var(--mut);padding:24px 14px";em.textContent="المحاضرات هتتضاف هنا قريباً";v.appendChild(em)}
@@ -399,7 +399,7 @@ box.appendChild(row)});
 v.appendChild(box)})}
 document.getElementById("rst").onclick=function(){if(confirm("تمسح كل التقدم؟")){st={};mt={};qsc={};save();saveM();saveQ();render()}};
 var SHEET_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSwVc5tV5efxRvEI0rkVJrCwh5s9FGqefT90AHHatKREaxBmiHqy8wtDFYDKU6qOQFa7ZrVU4PyjoeY/pub?output=csv";/*SHEET_URL*/
-var RECORDS={"0-0-0": ["https://t.me/c/2256261966/2341"], "0-0-1": ["https://t.me/c/2256261966/2340"], "0-0-2": ["https://t.me/c/2256261966/2437"], "0-0-3": ["https://t.me/c/2256261966/2425"], "0-0-4": ["https://t.me/c/2256261966/2368"], "0-0-5": ["https://t.me/c/2256261966/2461"], "0-0-6": ["https://t.me/c/2256261966/2480"], "0-0-7": ["https://t.me/c/2256261966/2490"], "0-0-8": ["https://t.me/c/2256261966/2567"], "0-0-9": ["https://t.me/c/2256261966/2568"], "0-1-0": ["https://t.me/c/2256261966/2396"], "0-1-1": ["https://t.me/c/4349464196/6/468"], "0-1-2": ["https://t.me/c/4349464196/6/623", "https://t.me/c/2256261966/2440"], "0-1-3": ["https://t.me/c/2256261966/2475"], "0-1-4": ["https://t.me/c/2256261966/2525"], "0-2-0": ["https://t.me/c/2256261966/2402", "https://t.me/c/2256261966/2411", "https://t.me/c/2256261966/2410"], "0-2-1": ["https://t.me/c/2256261966/2566"], "0-2-2": ["https://t.me/c/2256261966/2489", "https://t.me/c/2256261966/2481"], "0-2-3": ["https://t.me/c/2256261966/2382"], "0-2-4": ["https://t.me/c/2256261966/2452", "https://t.me/c/2256261966/2457"], "1-0-0": ["https://t.me/c/2256261966/2342"], "1-0-1": ["https://t.me/c/2256261966/2436"], "1-0-2": ["https://t.me/c/2256261966/2448"], "1-0-3": ["https://t.me/c/2256261966/2454"], "1-0-4": ["https://t.me/c/2256261966/2551"], "1-0-5": ["https://t.me/c/2256261966/2526", "https://t.me/c/2256261966/2521"], "1-0-6": ["https://t.me/c/2256261966/2538"], "1-0-7": ["https://t.me/c/2256261966/2559"], "1-1-0": ["https://t.me/c/2256261966/2348"], "1-1-1": ["https://t.me/c/2256261966/2421"], "1-1-2": ["https://t.me/c/2256261966/2455"], "1-1-3": ["https://t.me/c/2256261966/2424"], "1-1-4": ["https://t.me/c/2256261966/2485"], "1-1-6": ["https://t.me/c/2256261966/2563"], "1-1-7": ["https://t.me/c/2256261966/2559"]};/*RECORDS*/
+var RECORDS={"1-1-5": ["https://t.me/c/4374384262/22/503"], "0-0-0": ["https://t.me/c/2256261966/2341"], "0-0-1": ["https://t.me/c/2256261966/2340"], "0-0-2": ["https://t.me/c/2256261966/2437"], "0-0-3": ["https://t.me/c/2256261966/2425"], "0-0-4": ["https://t.me/c/2256261966/2368"], "0-0-5": ["https://t.me/c/2256261966/2461"], "0-0-6": ["https://t.me/c/2256261966/2480"], "0-0-7": ["https://t.me/c/2256261966/2490"], "0-0-8": ["https://t.me/c/2256261966/2567"], "0-0-9": ["https://t.me/c/2256261966/2568"], "0-1-0": ["https://t.me/c/2256261966/2396"], "0-1-1": ["https://t.me/c/4349464196/6/468"], "0-1-2": ["https://t.me/c/4349464196/6/623", "https://t.me/c/2256261966/2440"], "0-1-3": ["https://t.me/c/2256261966/2475"], "0-1-4": ["https://t.me/c/2256261966/2525"], "0-2-0": ["https://t.me/c/2256261966/2402", "https://t.me/c/2256261966/2411", "https://t.me/c/2256261966/2410"], "0-2-1": ["https://t.me/c/2256261966/2566"], "0-2-2": ["https://t.me/c/2256261966/2489", "https://t.me/c/2256261966/2481"], "0-2-3": ["https://t.me/c/2256261966/2382"], "0-2-4": ["https://t.me/c/2256261966/2452", "https://t.me/c/2256261966/2457"], "1-0-0": ["https://t.me/c/2256261966/2342"], "1-0-1": ["https://t.me/c/2256261966/2436"], "1-0-2": ["https://t.me/c/2256261966/2448"], "1-0-3": ["https://t.me/c/2256261966/2454"], "1-0-4": ["https://t.me/c/2256261966/2551"], "1-0-5": ["https://t.me/c/2256261966/2526", "https://t.me/c/2256261966/2521"], "1-0-6": ["https://t.me/c/2256261966/2538"], "1-0-7": ["https://t.me/c/2256261966/2559"], "1-1-0": ["https://t.me/c/2256261966/2348"], "1-1-1": ["https://t.me/c/2256261966/2421"], "1-1-2": ["https://t.me/c/2256261966/2455"], "1-1-3": ["https://t.me/c/2256261966/2424"], "1-1-4": ["https://t.me/c/2256261966/2485"], "1-1-6": ["https://t.me/c/2256261966/2563"], "1-1-7": ["https://t.me/c/2256261966/2559"]};/*RECORDS*/
 var isOwner=false,recs=RECORDS,RC=KEY+"-reccache";
 try{var cc=JSON.parse(localStorage.getItem(RC)||"null");if(cc)recs=Object.assign({},RECORDS,cc)}catch(e){}
 function csv(t){var r=[],row=[],c="",q=false,i=0,ch;for(;i<t.length;i++){ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;row.push(c);r.push(row);row=[];c=""}else c+=ch}if(c||row.length){row.push(c);r.push(row)}return r}
@@ -817,7 +817,7 @@ function msg(t){clearPages();sc.innerHTML="";var d=document.createElement("div")
 function clearPages(){if(io)io.disconnect();pages=[]}
 
 function openPdf(k,t){
-var v=files[k];if(!v)return;
+var v=(files[k]||"").split("|")[0];if(!v)return;
 key=k;title=t;ver=k+"-"+v;zoom=1;doc=null;bytes=null;hist=[];loadAnn();var my=++token;
 o.hidden=false;document.body.style.overflow="hidden";tl.textContent=t;setTool("hand");msg("بيتحمّل…");
 fetch(addr("/file",k)+"&v="+v).then(function(r){if(!r.ok)throw r.status;return r.arrayBuffer()}).then(function(b){if(my===token)return show(b,my)})
@@ -888,13 +888,18 @@ function setFiles(f){files=f;try{localStorage.setItem(CACHE,JSON.stringify(f))}c
 function lid(k){var p=k.split("-");return IDS[p[0]][p[1]][p[2]]}
 function addr(path,id){return API.replace(/\/+$/,"")+path+"?site="+SITE+(id?"&id="+encodeURIComponent(id):"")}
 
-window.pdfRow=function(k,t,box){if(!API)return;var id=lid(k),v=files[id];if(!id)return;
-function add(txt,cls,fn){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=txt;b.onclick=fn;box.appendChild(b)}
-if(v)add("📄 PDF","rec",function(){openPdf(id,t)});
-if(ADMIN&&pass){add(v?"🔄 تغيير الملف":"⬆️ رفع PDF","rec adm",function(){choose(id,t)});if(v)add("🗑️ حذف","rec adm",function(){remove(id,t)})}};
+/* المحاضرة ممكن يبقى ليها كذا ملف: p1 و p1-xxxx ، والقيمة "نسخة|اسم" */
+function ofLecture(id){return Object.keys(files).filter(function(f){return f===id||f.indexOf(id+"-")===0}).sort()}
+function label(f){return(files[f]||"").split("|").slice(1).join("|")}
+window.pdfRow=function(k,t,box){if(!API)return;var id=lid(k);if(!id)return;var list=ofLecture(id);
+function add(txt,cls,fn,tip){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=txt;if(tip){b.title=tip;b.setAttribute("aria-label",tip)}b.onclick=fn;box.appendChild(b)}
+list.forEach(function(f,n){var name=label(f)||(list.length>1?"PDF "+(n+1):"PDF"),full=list.length>1?t+" - "+name:t;
+add("📄 "+name,"rec",function(){openPdf(f,full)});
+if(ADMIN&&pass){add("🔄","rec adm",function(){choose(f,full,false)},"تغيير "+name);add("🗑️","rec adm",function(){remove(f,full)},"حذف "+name)}});
+if(ADMIN&&pass)add(list.length?"➕ ملف كمان":"⬆️ رفع PDF","rec adm",function(){choose(id,t,true)})};
 
-function api(method,path,id,body,progress){return new Promise(function(res,rej){var x=new XMLHttpRequest();
-x.open(method,addr(path,id));if(pass)x.setRequestHeader("Authorization","Bearer "+encodeURIComponent(pass));
+function api(method,path,id,body,progress,name){return new Promise(function(res,rej){var x=new XMLHttpRequest();
+x.open(method,addr(path,id)+(name?"&name="+encodeURIComponent(name):""));if(pass)x.setRequestHeader("Authorization","Bearer "+encodeURIComponent(pass));
 if(body)x.setRequestHeader("Content-Type","application/pdf");
 if(progress)x.upload.onprogress=function(e){if(e.lengthComputable)progress(e.loaded/e.total)};
 x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status>=200&&x.status<300)res(j);else rej({status:x.status})};
@@ -906,13 +911,18 @@ var box=document.createElement("div");box.id="pvm";box.hidden=true;box.innerHTML
 function work(t,frac){busy=!!t;box.hidden=!t;if(t){box.querySelector("p").textContent=t;box.querySelector("i").style.width=Math.round((frac||0)*100)+"%"}}
 addEventListener("beforeunload",function(e){if(busy){e.preventDefault();e.returnValue=""}});
 
-function choose(id,t){var i=document.createElement("input");i.type="file";i.accept="application/pdf,.pdf";i.onchange=function(){if(i.files[0])upload(id,t,i.files[0])};i.click()}
-function upload(id,t,f){
-if(f.size>MAX){alert("الملف أكبر من 50 ميجا، صغّره الأول.");return}
-if(!confirm("رفع «"+f.name+"» لمحاضرة «"+t+"»؟"))return;work("بيترفع…");
-api("PUT","/file",id,f,function(p){work("بيترفع… "+Math.round(p*100)+"%",p)})
-.then(function(r){files[id]=r.v;setFiles(files);work();toast("اترفع ✅ ظهر للطلبة")})
-.catch(function(e){work();alert("الرفع ما تمش: "+why(e))})}
+/* many=true بيضيف ملفات جديدة، وغير كده بيغيّر الملف نفسه */
+function choose(id,t,many){var i=document.createElement("input");i.type="file";i.accept="application/pdf,.pdf";i.multiple=many;i.onchange=function(){if(i.files.length)upload(id,t,Array.prototype.slice.call(i.files),many)};i.click()}
+function upload(id,t,list,many){
+if(list.some(function(f){return f.size>MAX})){alert("فيه ملف أكبر من 50 ميجا، صغّره الأول.");return}
+if(!confirm("رفع "+list.map(function(f){return"«"+f.name+"»"}).join(" و ")+" لمحاضرة «"+t+"»؟"))return;
+var done=0,chain=Promise.resolve();
+list.forEach(function(f,n){chain=chain.then(function(){
+var fid=!many?id:(ofLecture(id).length?id+"-"+(Date.now()+n).toString(36):id),name=f.name.replace(/\.pdf$/i,"").replace(/\|/g,"-").slice(0,60),head="بيترفع "+(list.length>1?(n+1)+" من "+list.length:"");
+work(head+"…");
+return api("PUT","/file",fid,f,function(p){work(head+" "+Math.round(p*100)+"%",p)},name).then(function(r){files[fid]=r.v+"|"+name;done++;setFiles(files)})})});
+chain.then(function(){work();toast("اترفع ✅ ظهر للطلبة")})
+.catch(function(e){work();alert((done?"اترفع "+done+" بس. ":"")+"الرفع ما تمش: "+why(e))})}
 function remove(id,t){if(!confirm("حذف ملف «"+t+"»؟"))return;work("بيحذف…");
 api("DELETE","/file",id).then(function(){delete files[id];setFiles(files);work();toast("اتحذف")}).catch(function(e){work();alert("الحذف ما تمش: "+why(e))})}
 
