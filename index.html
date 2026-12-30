@@ -999,7 +999,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden){
 var API="https://lectures-api.semomohammed11.workers.dev";/* حط هنا لينك الـ Worker، مثال: https://lectures-api.name.workers.dev */
 var SITE="tropical",MAX=50*1048576,CACHE=KEY+"-pdflist",PK=KEY+"-pdfpass",files={},pass="",busy=false,ADMIN=/[?&]admin\b/.test(location.search);
 try{files=JSON.parse(localStorage.getItem(CACHE))||{}}catch(e){}
-function setFiles(f){files=f;try{localStorage.setItem(CACHE,JSON.stringify(f))}catch(e){}render()}
+function setFiles(f){files=f;try{localStorage.setItem(CACHE,JSON.stringify(f))}catch(e){}render();drawList()}
 
 /* كل محاضرة ليها رقم ثابت مكتوب جنب اسمها (#p1) فالملف بيفضل معاها */
 function lid(k){for(var m=0;m<IDS.length;m++)for(var x=0;x<IDS[m].length;x++)for(var i=0;i<IDS[m][x].length;i++)if(kk(m,x,i)===k)return IDS[m][x][i]} 
@@ -1010,10 +1010,23 @@ function ofLecture(id){return Object.keys(files).filter(function(f){return f===i
 function label(f){return(files[f]||"").split("|").slice(1).join("|")}
 window.pdfRow=function(k,t,box){if(!API)return;var id=lid(k);if(!id)return;var list=ofLecture(id);
 function add(txt,cls,fn,tip){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=txt;if(tip){b.title=tip;b.setAttribute("aria-label",tip)}b.onclick=fn;box.appendChild(b)}
-list.forEach(function(f,n){var name=label(f)||(list.length>1?"PDF "+(n+1):"PDF"),full=list.length>1?t+" - "+name:t;
-add("📄 "+name,"rec",function(){openPdf(f,full)});
-if(ADMIN&&pass){add("🔄","rec adm",function(){choose(f,full,false)},"تغيير "+name);add("🗑️","rec adm",function(){remove(f,full)},"حذف "+name)}});
-if(ADMIN&&pass)add(list.length?"➕ ملف كمان":"⬆️ رفع PDF","rec adm",function(){choose(id,t,true)})};
+if(list.length||(ADMIN&&pass)){var o=document.createElement("button");o.type="button";o.className="rec";o.textContent="📄 PDF"+(list.length>1?" ("+list.length+")":"");o.onclick=function(){openList(id,t)};box.appendChild(o)}};
+
+/* نافذة ملفات المحاضرة */
+var lm=document.createElement("div"),cur2=null;lm.id="plm";lm.hidden=true;document.body.appendChild(lm);
+lm.onclick=function(e){if(e.target===lm)closeList()};
+addEventListener("keydown",function(e){if(e.key==="Escape"&&!lm.hidden)closeList()});
+function closeList(){lm.hidden=true;cur2=null}
+function openList(id,t){cur2={id:id,t:t};drawList();lm.hidden=false}
+function drawList(){if(!cur2)return;var id=cur2.id,t=cur2.t,list=ofLecture(id),adm=ADMIN&&pass;
+function el(tag,cls,txt,par,fn,tip){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;if(fn){e.type="button";e.onclick=fn}if(tip){e.title=tip;e.setAttribute("aria-label",tip)}par.appendChild(e);return e}
+lm.innerHTML="";var w=el("div","win","",lm);w.setAttribute("role","dialog");w.setAttribute("aria-label",t);
+var h=el("div","hdr","",w);el("b","",t,h);el("button","x","✕",h,closeList,"إغلاق");
+list.forEach(function(f,n){var name=label(f)||"PDF "+(n+1),r=el("div","it","",w);
+el("button","op","📄 "+name,r,function(){closeList();openPdf(f,name)});
+if(adm){el("button","ib","🔄",r,function(){choose(f,name,false)},"تغيير "+name);el("button","ib","🗑️",r,function(){remove(f,name)},"حذف "+name)}});
+if(!list.length&&!adm)el("p","","مفيش ملفات",w);
+if(adm){var add=el("button","add","",w,function(){choose(id,t,true)},"إضافة PDF");el("span","plus","+",add);el("span","","إضافة PDF",add)}}
 
 function api(method,path,id,body,progress,name){return new Promise(function(res,rej){var x=new XMLHttpRequest();
 x.open(method,addr(path,id)+(name?"&name="+encodeURIComponent(name):""));if(pass)x.setRequestHeader("Authorization","Bearer "+encodeURIComponent(pass));
@@ -1116,5 +1129,20 @@ w.onclick=function(e){e.stopPropagation();if(e.target===w)close()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!w.hidden)close()});
 })();
 </script>
+<style>
+#plm{position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#plm[hidden]{display:none}
+#pvm{position:fixed;left:16px;right:16px;bottom:80px;z-index:95;background:#171c26;color:#fff;border-radius:12px;padding:12px;text-align:center}
+#pvm[hidden]{display:none}
+#pvm .bar{height:6px;background:#fff2}
+#pvm .bar i{display:block;height:100%;background:#f0a04b}
+#plm .win{width:min(420px,100%);max-height:80vh;overflow:auto;background:#171c26;color:#fff;border:1px solid #fff2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#plm button{font:inherit;cursor:pointer;color:inherit;background:#ffffff10;border:1px solid #fff2;border-radius:10px;padding:10px}
+#plm .hdr,#plm .it{display:flex;gap:8px;align-items:center}
+#plm .hdr b{flex:1;min-width:0}
+#plm .op{flex:1;min-width:0;text-align:start;overflow-wrap:anywhere}
+#plm .add{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;border:2px dashed #fff5}
+#plm .plus{font-size:44px;line-height:1}
+</style>
 </body>
 </html>
