@@ -14,13 +14,16 @@ def parse(text):
     if not rows or "section" not in ",".join(rows[0]).lower():
         raise ValueError("رد غير متوقع من الشيت")
     out, bad = {}, set()
+    head = [h.strip().upper() for h in rows[0]]
+    cols = [head.index(n) if n in head else d for n, d in zip("ABCDE", (3, 4, 5, 6, 9))]
+    ai = head.index("ANSWER") if "ANSWER" in head else 7
     for n, row in enumerate(rows[1:], 2):
-        r = [c.strip() for c in row] + [""] * 10
+        r = [c.strip() for c in row] + [""] * len(head + [""] * 10)
         if not any(r):
             continue
         key = r[0].lower() + "|" + r[1].lower()
-        opts = [r[3], r[4], r[5], r[6], r[9]]
-        ans = "ABCDE".find(r[7].upper()) if len(r[7]) == 1 else -1
+        opts = [r[i] for i in cols]
+        ans = "ABCDE".find(r[ai].upper()) if len(r[ai]) == 1 else -1
         if not r[2] or ans < 0 or not opts[ans] or len([o for o in opts if o]) < 2:
             print(f"::warning::صف {n} فيه غلط ({key})")
             bad.add(key)
