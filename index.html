@@ -348,6 +348,7 @@ var tb=document.getElementById("tabs");tb.innerHTML="";tb.style.display=D.length
 D.forEach(function(m,i){var b=document.createElement("button");b.className=i==cur?"on":"";b.textContent=m.n;b.onclick=function(){cur=i;render()};tb.appendChild(b)});
 var v=document.getElementById("view");v.innerHTML="";
 var m=D[cur],c=cnt(m);
+if(window.secRow){var tp=document.createElement("div");tp.id="modpdf";secRow(m.n+"|top","ملفات "+m.n,tp);if(tp.firstChild)v.appendChild(tp)}
 if(!m.s.length){var em=document.createElement("div");em.className="card";em.style.cssText="text-align:center;color:var(--mut);padding:24px 14px";em.textContent="المحاضرات هتتضاف هنا قريباً";v.appendChild(em)}
 m.s.forEach(function(s,si){
 var items=s[1].split("|"),d=0;items.forEach(function(_,i){if(st[kk(cur,si,i)])d++});
@@ -1008,9 +1009,11 @@ function addr(path,id){return API.replace(/\/+$/,"")+path+"?site="+SITE+(id?"&id
 /* المحاضرة ممكن يبقى ليها كذا ملف: p1 و p1-xxxx ، والقيمة "نسخة|اسم" */
 function ofLecture(id){return Object.keys(files).filter(function(f){return f===id||f.indexOf(id+"-")===0}).sort()}
 function label(f){return(files[f]||"").split("|").slice(1).join("|")}
-window.pdfRow=function(k,t,box){if(!API)return;var id=lid(k);if(!id)return;var list=ofLecture(id);
-function add(txt,cls,fn,tip){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=txt;if(tip){b.title=tip;b.setAttribute("aria-label",tip)}b.onclick=fn;box.appendChild(b)}
-if(list.length||(ADMIN&&pass)){var o=document.createElement("button");o.type="button";o.className="rec";o.textContent="📄 PDF"+(list.length>1?" ("+list.length+")":"");o.onclick=function(){openList(id,t)};box.appendChild(o)}};
+function pdfBtn(id,t,box){var list=ofLecture(id);
+if(list.length||(ADMIN&&pass)){var o=document.createElement("button");o.type="button";o.className="rec";o.textContent="📄 PDF"+(list.length>1?" ("+list.length+")":"");o.onclick=function(e){e.stopPropagation();openList(id,t)};box.appendChild(o)}}
+window.pdfRow=function(k,t,box){if(!API)return;var id=lid(k);if(id)pdfBtn(id,t,box)};
+/* ملفات القسم نفسه: رقم ثابت محسوب من اسم القسم */
+window.secRow=function(key,t,box){if(!API)return;var h=0;for(var i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))%1000000;pdfBtn("p"+(9000000+h),t,box)};
 
 /* نافذة ملفات المحاضرة */
 var lm=document.createElement("div"),cur2=null;lm.id="plm";lm.hidden=true;document.body.appendChild(lm);
@@ -1132,6 +1135,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!w.hidden)c
 <style>
 #plm{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:12px}
 #plm[hidden]{display:none}
+#modpdf{margin:0 0 12px}
+#modpdf button{width:100%;padding:12px;font-size:16px;cursor:pointer}
 #plm .win{width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:16px;background:var(--base,#22324d);color:var(--tx,#fff);border:1px solid rgba(var(--rgb),.45);border-radius:18px;box-shadow:0 20px 60px #000a;direction:ltr;text-align:left}
 #plm button{font:inherit;cursor:pointer;color:inherit}
 #plm .hdr{display:flex;align-items:center;gap:10px;margin-bottom:4px}
