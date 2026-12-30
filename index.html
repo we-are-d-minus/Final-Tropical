@@ -1022,8 +1022,8 @@ function drawList(){if(!cur2)return;var id=cur2.id,t=cur2.t,list=ofLecture(id),a
 function el(tag,cls,txt,par,fn,tip){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;if(fn){e.type="button";e.onclick=fn}if(tip){e.title=tip;e.setAttribute("aria-label",tip)}par.appendChild(e);return e}
 lm.innerHTML="";var w=el("div","win","",lm);w.setAttribute("role","dialog");w.setAttribute("aria-label",t);
 var h=el("div","hdr","",w);el("b","",t,h);el("button","x","✕",h,closeList,"إغلاق");
-list.forEach(function(f,n){var name=label(f)||"PDF "+(n+1),r=el("div","it","",w);
-el("button","op","📄 "+name,r,function(){closeList();openPdf(f,name)});
+list.forEach(function(f,n){var name=label(f)||"PDF "+(n+1),r=el("div","it","",w),c=el("button","op","",r,function(){closeList();openPdf(f,name)});
+el("span","ic","📄",c);var x=el("span","tx","",c);el("b","",name,x);el("small","","ملف "+(n+1)+" من "+list.length,x);el("span","go","›",c);
 if(adm){el("button","ib","🔄",r,function(){choose(f,name,false)},"تغيير "+name);el("button","ib","🗑️",r,function(){remove(f,name)},"حذف "+name)}});
 if(!list.length&&!adm)el("p","","مفيش ملفات",w);
 if(adm){var add=el("button","add","",w,function(){choose(id,t,true)},"إضافة PDF");el("span","plus","+",add);el("span","","إضافة PDF",add)}}
@@ -1130,8 +1130,27 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!w.hidden)c
 })();
 </script>
 <style>
-#plm{position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#plm{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:12px}
 #plm[hidden]{display:none}
+#plm .win{width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:16px;background:var(--base,#22324d);color:var(--tx,#fff);border:1px solid rgba(var(--rgb),.45);border-radius:18px;box-shadow:0 20px 60px #000a;direction:ltr;text-align:left}
+#plm button{font:inherit;cursor:pointer;color:inherit}
+#plm .hdr{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#plm .hdr b{flex:1;min-width:0;font-size:15px;color:var(--soft)}
+#plm .x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1)}
+#plm .it{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+#plm .op{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;border:1px solid rgba(var(--rgb),.35);border-radius:18px 6px 18px 6px;background:linear-gradient(100deg,rgba(var(--rgb),.22),rgba(var(--rgb),.06))}
+#plm .op:hover,#plm .op:focus-visible{border-color:var(--ac2)}
+#plm .ic{flex:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 0 0 4px rgba(var(--rgb),.18)}
+#plm .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+#plm .tx b{display:block;font-size:17px;line-height:1.35}
+#plm .tx small{display:block;font-size:13px;color:var(--mut)}
+#plm .go{font-size:26px;color:var(--ac2)}
+#plm .ib{flex:none;width:42px;border:1px solid rgba(var(--rgb),.35);border-radius:12px;background:rgba(255,255,255,.07)}
+#plm .add{width:100%;margin-top:12px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed rgba(var(--rgb),.55);border-radius:14px;background:none;color:var(--soft)}
+#plm .plus{font-size:44px;line-height:1}
+html.lt #plm{background:rgba(24,36,56,.5)}
+html.lt #plm .win{background:#fff;color:#1c2940}
+html.lt #plm .x,html.lt #plm .ib{background:rgba(0,0,0,.07)}
 #pvm{position:fixed;left:16px;right:16px;bottom:80px;z-index:95;background:#171c26;color:#fff;border-radius:12px;padding:12px;text-align:center}
 #pvm[hidden]{display:none}
 #pvm .bar{height:6px;background:#fff2}
