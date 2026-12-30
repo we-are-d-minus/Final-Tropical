@@ -1022,7 +1022,7 @@ function drawList(){if(!cur2)return;var id=cur2.id,t=cur2.t,list=ofLecture(id),a
 function el(tag,cls,txt,par,fn,tip){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;if(fn){e.type="button";e.onclick=fn}if(tip){e.title=tip;e.setAttribute("aria-label",tip)}par.appendChild(e);return e}
 lm.innerHTML="";var w=el("div","win","",lm);w.setAttribute("role","dialog");w.setAttribute("aria-label",t);
 var h=el("div","hdr","",w);el("b","",t,h);el("button","x","✕",h,closeList,"إغلاق");
-list.forEach(function(f,n){var name=label(f)||"PDF "+(n+1),r=el("div","it","",w),c=el("button","op","",r,function(){closeList();openPdf(f,name)});
+list.forEach(function(f,n){var name=label(f)||(list.length>1?t+" - "+(n+1):t),r=el("div","it","",w),c=el("button","op","",r,function(){closeList();openPdf(f,name)});
 el("span","ic","📄",c);var x=el("span","tx","",c);el("b","",name,x);el("small","","ملف "+(n+1)+" من "+list.length,x);el("span","go","›",c);
 if(adm){el("button","ib","🔄",r,function(){choose(f,name,false)},"تغيير "+name);el("button","ib","🗑️",r,function(){remove(f,name)},"حذف "+name)}});
 if(!list.length&&!adm)el("p","","مفيش ملفات",w);
