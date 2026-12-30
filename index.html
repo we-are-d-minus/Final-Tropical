@@ -1094,7 +1094,7 @@ body,button,summary,input{font-family:Cairo,system-ui,sans-serif!important}
 </style>
 <!-- UPDATE button -->
 <style>
-#updBtn{position:fixed;right:0;top:50%;z-index:9000;transform:translateY(-50%);writing-mode:vertical-rl;border:0;border-radius:12px 0 0 12px;padding:14px 8px;background:var(--ac);color:#fff;font:800 13px Cairo,system-ui,sans-serif;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 18px #0006}
+#updBtn{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:40;width:48px;height:48px;padding:0;border:1px solid rgba(var(--rgb),.45);border-radius:50%;background:rgba(var(--rgb),.16);color:var(--soft);backdrop-filter:blur(6px);font-size:24px;line-height:1;cursor:pointer;box-shadow:none}
 #updWin{position:fixed;inset:0;z-index:9001;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px}
 #updBtn[hidden],#updWin[hidden]{display:none}
 #updWin .bx{width:100%;max-width:380px;max-height:80vh;overflow:auto;direction:rtl;background:#1f2a40;color:#fff;border-radius:20px;padding:20px;line-height:1.9;box-shadow:0 20px 60px #0009}
@@ -1104,12 +1104,20 @@ body,button,summary,input{font-family:Cairo,system-ui,sans-serif!important}
 #updWin li span{direction:ltr;unicode-bidi:isolate}
 #updWin .ok{display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:10px;background:var(--ac);color:#fff;font:700 15px Cairo,system-ui,sans-serif;cursor:pointer}
 </style>
-<button id="updBtn" type="button">UPDATE</button>
+<button id="updBtn" type="button" title="التحديثات" aria-label="التحديثات">🔔</button>
 <div id="updWin" role="dialog" aria-modal="true" aria-label="التحديثات" hidden><div class="bx">
 <h3>🔔 الجديد في السايت</h3>
 <div>📄 تم إضافة عارض PDF</div>
 <div>📝 تم إضافة أسئلة تبع قسم General</div>
+<div>✍️ تم إضافة ملفات أسئلة المقالي</div>
 <div id="updList"></div>
+<h4>👥 أسئلة التيمات</h4>
+<div>TEAM ELdahaiha</div>
+<ul><li><span>Assessment of fluid balance</span></li><li><span>Blood transfusion</span></li><li><span>Approach to vomiting</span></li><li><span>Positioning &amp; Transportation</span></li></ul>
+<div>TEAM Apex</div>
+<ul><li><span>Positioning &amp; Transportation</span></li></ul>
+<div>TEAM Med 3</div>
+<ul><li><span>Basic Life Support</span></li><li><span>Syncope</span></li><li><span>First aid of allergic</span></li><li><span>Fundus examination</span></li><li><span>Approach to vomiting</span></li></ul>
 <div>⏳ باقي الأسئلة هتضاف قريباً</div>
 <button class="ok" type="button">تمام</button>
 </div></div>
@@ -1117,11 +1125,11 @@ body,button,summary,input{font-family:Cairo,system-ui,sans-serif!important}
 (function(){
 var b=document.getElementById("updBtn"),w=document.getElementById("updWin"),list=document.getElementById("updList");
 /* أسامي BMSP اللي ليها أسئلة في تاب General (بتتقري من الشيت) */
-var FIXED=["Basic Life Support","Assessment of fluid balance","Blood transfusion","Fluid therapy","Control of bleeding","Chest & Heart Examination","First aids of drowning","First aid of allergic","Positioning & Transportation"];
+var FIXED=["Basic Life Support", "Assessment of fluid balance", "Blood transfusion", "Fluid therapy", "Control of bleeding", "Chest & Heart Examination", "Syncope", "First aids of drowning", "First aid of allergic", "Positioning & Transportation", "Approach to vomiting", "First aid of syncope", "Fundus examination", "Principals of Wound Care", "First aid of bites"];
 function fill(){list.innerHTML="";var G=BQ.General||{};D.forEach(function(m){if(m.n!=="BMSP")return;m.s.forEach(function(s){
 var names=s[1].split("|").filter(function(t){var q=G[norm(s[0])+"|"+norm(t)];return FIXED.indexOf(t)>-1||q&&q.length});if(!names.length)return;
 var h=document.createElement("h4");h.textContent=AR[s[0]]||s[0];var u=document.createElement("ul");
-names.forEach(function(t){var li=document.createElement("li"),n=document.createElement("span");n.textContent=t;li.appendChild(n);u.appendChild(li)});
+names.forEach(function(t){var li=document.createElement("li"),n=document.createElement("span");n.textContent=t.replace("Principals","Principles");li.appendChild(n);u.appendChild(li)});
 list.appendChild(h);list.appendChild(u)})});
 if(!list.firstChild){list.textContent="أسامي المحاضرات بتتحمّل…";setTimeout(function(){if(!w.hidden)fill()},1000)}}
 /* بعد ما يقفل النافذة الزرار بيختفي، ويرجع تاني لما يدخل السايت من جديد */
@@ -1160,13 +1168,6 @@ html.lt #plm .x,html.lt #plm .ib{background:rgba(0,0,0,.07)}
 #pvm[hidden]{display:none}
 #pvm .bar{height:6px;background:#fff2}
 #pvm .bar i{display:block;height:100%;background:#f0a04b}
-#plm .win{width:min(420px,100%);max-height:80vh;overflow:auto;background:#171c26;color:#fff;border:1px solid #fff2;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
-#plm button{font:inherit;cursor:pointer;color:inherit;background:#ffffff10;border:1px solid #fff2;border-radius:10px;padding:10px}
-#plm .hdr,#plm .it{display:flex;gap:8px;align-items:center}
-#plm .hdr b{flex:1;min-width:0}
-#plm .op{flex:1;min-width:0;text-align:start;overflow-wrap:anywhere}
-#plm .add{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;border:2px dashed #fff5}
-#plm .plus{font-size:44px;line-height:1}
 </style>
 </body>
 </html>
