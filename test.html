@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>We Are D- | Tropical Final</title>
 <!-- 3D anatomy: BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 JP - https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html -->
+<style>
+/* فتح الموقع: ما يظهرش غير لما كل حاجة تجهز، وبعدها يطلع كله مرة واحدة */
+html.ld,html.ld body{background:#060a14!important}
+html.ld.ll,html.ld.ll body{background:#e9e6e2!important}
+html.ld.ls,html.ld.ls body{background:#1d1813!important}
+html.ld body{visibility:hidden}
+html.ld:after{content:"We Are D-";direction:ltr;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:900 26px Cairo,system-ui,sans-serif;color:#8fa3bf;opacity:0;animation:ldp 1.4s ease-in-out .35s infinite}
+@keyframes ldp{0%,100%{opacity:.25}50%{opacity:.9}}
+html.up body{animation:upp .35s ease-out}
+@keyframes upp{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html.up body{animation:none}html.ld:after{animation:none;opacity:.7}}
+</style>
+<script>(function(){var R=document.documentElement,m="",up=false;try{m=localStorage.getItem("sem5-mode")}catch(e){}
+R.classList.add("ld");if(m==="light")R.classList.add("ll");if(m==="sleep")R.classList.add("ls");
+/* بتتنده لما الجسم والخلفية يخلصوا. ولو أي حاجة اتأخرت أو وقفت، الموقع بيظهر برضه */
+window.siteUp=function(){if(up)return;up=true;var go=function(){if(!go)return;go=null;requestAnimationFrame(function(){R.classList.remove("ld","ll","ls");R.classList.add("up");setTimeout(function(){R.classList.remove("up")},450)})},g=function(){if(go)go()};setTimeout(g,500);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(g);else g()};
+document.addEventListener("DOMContentLoaded",function(){setTimeout(siteUp,2500)});addEventListener("error",function(e){if(e.error)siteUp()});setTimeout(siteUp,9000)})()</script>
 <style id="settings">
 /* ============================================================
    الإعدادات: غيّر الأرقام بس، وما تمسحش الفاصلة المنقوطة ;
@@ -834,7 +852,7 @@ function minted(pk,n){
   d[i*4+3]=255*Math.min(1,.25+vz*4.5)}
  q.putImageData(im,0,0);var u=cv(MN),w=u.getContext('2d');w.imageSmoothingQuality='high';w.drawImage(e,0,0);return coin[key]=u}
 var quiet=false,bag={},bagL=[],lowM=(navigator.deviceMemory||4)<3;
-function work(){if(!jobs.length||quiet&&performance.now()-moved<400)return;var t=performance.now(),b=quiet?7:t-jt<250?7:12;while(jobs.length&&performance.now()-t<b)jobs.shift()()}
+function work(){if(!jobs.length||quiet&&performance.now()-moved<400)return;var t=performance.now(),b=H.classList.contains('ld')?45:quiet?7:t-jt<250?7:12;while(jobs.length&&performance.now()-t<b)jobs.shift()()}
 /* تجهيز ألوان الأوضاع التانية في وقت الفراغ */
 function warm(){['d','l','s'].forEach(function(k){MT.forEach(function(_,n){jobs.push(function(){minted(k,n)})})});['d','l','s'].forEach(function(k){TILT.forEach(function(_,n){jobs.push(function(){sprite(k,n)})})})}
 function mote(c1,c2){var e=cv(32),q=e.getContext('2d'),g=q.createRadialGradient(16,16,0,16,16,13);g.addColorStop(0,css(c1,1));g.addColorStop(.35,css(c2,.7));g.addColorStop(1,css(c2,0));q.fillStyle=g;q.fillRect(0,0,32,32);return e}
@@ -877,7 +895,7 @@ function paintCells(sg,show){
   for(y=(ph?80:70)+(sd>0?sr*.5:0);y<Hc;y+=sr*R(.75,1.25)){var rd=ph?R(11,20):R(17,36),x2=X(ph?R(.12,.75):R(.08,.88)),kd=R(0,1)<.6?'a':'b',ok=used.every(function(u){return Math.hypot(u[0]-x2,u[1]-y)>u[2]+rd});if(ok)cell(x2,y,rd,isL?'a':kd,isS?.5:.92)}
   for(y=(sd<0?h*.62:h*.2);y<Hc;y+=h*R(.85,1.25)*(isL?1.5:1))cell(sd<0?-(ph?6:gap*.02):W+(ph?6:gap*.02),y,ph?38:clamp(gap*.3,60,130),'c',isS?.35:isL?.42:.6)});
  seed=keep;
- jobs.push(function(){bag[sg]=nw;bagL.push(sg);if(show&&csig===sg)swap(nw);tidy()})}
+ jobs.push(function(){bag[sg]=nw;bagL.push(sg);if(show&&csig===sg){swap(nw);if(window.siteUp)siteUp()}tidy()})}
 
 /* ---------- القياس ---------- */
 function measure(force){
@@ -967,7 +985,7 @@ function tick(now){
  if(act||now-moved<400||jobs.length&&!quiet)return go;
  return jobs.length||end?50:Math.max(30,(per-BT)*1000)}
 ['pointerdown','pointermove','touchstart','keydown','scroll'].forEach(function(e){addEventListener(e,function(){touched=performance.now();if(e!=='pointermove')kick()},{passive:true})});
-if(!init()){c.remove();cl.remove();return}
+if(!init()){c.remove();cl.remove();if(window.siteUp)siteUp();return}
 addEventListener('resize',function(){chk=0});
 /* رجوع للصفحة بعد ما اتقفلت أو اتغطّت: ارسم الجسم من جديد */
 /* بعد أي دوسة: لو الوضع أو المديول اتغيّر يبان على طول */
