@@ -347,6 +347,8 @@ html.jr-on body{animation:none!important}html.ld.jr-on #jr{visibility:visible}ht
 #jr.bad .er{display:flex}#jr.bad .ld{display:none}
 #jrR{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:64px;z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid rgba(var(--rgb),.45);background:rgba(var(--rgb),.16);color:var(--soft);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 #jrR svg{width:18px;height:18px;fill:currentColor}
+#jrF{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:116px;z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid rgba(var(--rgb),.45);background:rgba(var(--rgb),.16);color:var(--soft);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#jrF svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){#jr,#jr video{transition:none}#jr.shot .fl,#jr.arm .shk,#jr .mu{animation:none!important}#jr .ld{animation-duration:3s}}
 </style>
 <button id="jrR" type="button" title="شغّل فيديو Our Medical Journey" aria-label="شغّل فيديو Our Medical Journey"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg></button>
@@ -378,7 +380,7 @@ function now(){return Date.now()+off}
 function get(s,k){try{return s.getItem(k)}catch(e){return null}}
 function put(s,k){try{s.setItem(k,"1")}catch(e){}}
 function LS(){try{return window.localStorage}catch(e){return null}}function SS(){try{return window.sessionStorage}catch(e){return null}}
-function gone(){if(on)return false;if(now()<T1)return false;o.remove();re.remove();clearInterval(tk);return true}
+function gone(){if(on)return false;if(now()<T1)return false;o.remove();re.remove();var f7=d.getElementById("jrF");if(f7)f7.remove();clearInterval(tk);return true}
 function p2(n){return(n<10?"0":"")+n}
 /* ----- خط النبض ----- */
 var cv=$("canvas"),cx=cv.getContext("2d"),W=0,H=0,D=1,N=360,val=new Float32Array(N),hot=new Float32Array(N),head=0,ph=.62,mode=0,mt=0,last=0,beats=0,qr=0;
@@ -497,7 +499,12 @@ function fw(){
     if(tg*out2>0){var half=w/2*tg;g.save();g.beginPath();g.rect(w/2-half,0,half*2,h);g.clip();g.globalAlpha=tg*out2;g.drawImage(B[0],0,0,w,h);g.restore();g.globalAlpha=1}
     fwr=requestAnimationFrame(loop)}
   fwr=requestAnimationFrame(loop)}
-function enter(n){if(now()<T0||now()>=T1||on)return;if(R.classList.contains("ld")&&n<40){setTimeout(function(){enter(n+1)},100);return}fw()}
+function enter(n){if(now()<T0||now()>=T1||on)return;if(R.classList.contains("ld")&&n<40){setTimeout(function(){enter(n+1)},100);return}
+  /* لوحدها 3 مرات بس لكل جهاز، وبعد كده من الزرار */
+  var c=+get(LS(),KEY+"-fw-n")||0;if(c>=3&&!tst)return;if(!tst)try{LS().setItem(KEY+"-fw-n",c+1)}catch(e){}fw()}
+var fb=d.createElement("button");fb.id="jrF";fb.type="button";fb.title="شغّل 2027";fb.setAttribute("aria-label","شغّل 2027");
+fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.500 3.500M15.500 15.500L19 19M5 19l3.500-3.500M15.500 8.500L19 5"/></svg>';
+fb.onclick=function(){fw()};re.parentNode.insertBefore(fb,re.nextSibling);
 /* ----- العد ----- */
 function tick(){if(!on){if(gone())return;var l0=T0-now();re.title=l0>0?"العد التنازلي":"شغّل فيديو Our Medical Journey";return}
  if(st==="play")return;hud();if(st!=="cd")return;var l=Math.max(0,Math.ceil((T0-now())/1000)),b=o.querySelectorAll(".n b"),t=[Math.floor(l/3600),Math.floor(l/60)%60,l%60];for(var i=0;i<3;i++){var s=p2(t[i]);if(b[i].textContent!==s)b[i].textContent=s}
@@ -1549,7 +1556,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden){
 var API="https://lectures-api.semomohammed11.workers.dev";/* حط هنا لينك الـ Worker، مثال: https://lectures-api.name.workers.dev */
 var SITE="tropical",MAX=50*1048576,CACHE=KEY+"-pdflist",PK=KEY+"-pdfpass",files={},pass="",busy=false,ADMIN=/[?&]admin\b/.test(location.search);
 try{files=JSON.parse(localStorage.getItem(CACHE))||{}}catch(e){}
-function setFiles(f){if(JSON.stringify(f)===JSON.stringify(files))return;files=f;try{localStorage.setItem(CACHE,JSON.stringify(f))}catch(e){}render();drawList()}
+function setFiles(f){if(JSON.stringify(f)===JSON.stringify(files))return;files=f;try{localStorage.setItem(CACHE,JSON.stringify(f))}catch(e){}render();drawList();drawNotes()}
 
 /* كل محاضرة ليها رقم ثابت مكتوب جنب اسمها (#p1) فالملف بيفضل معاها */
 function lid(k){for(var m=0;m<IDS.length;m++)for(var x=0;x<IDS[m].length;x++)for(var i=0;i<IDS[m][x].length;i++)if(kk(m,x,i)===k)return IDS[m][x][i]} 
@@ -1606,7 +1613,26 @@ return api("PUT","/file",fid,f,function(p){work(head+" "+Math.round(p*100)+"%",p
 chain.then(function(){work();toast("اترفع ✅ ظهر للطلبة")})
 .catch(function(e){work();alert((done?"اترفع "+done+" بس. ":"")+"الرفع ما تمش: "+why(e))})}
 function remove(id,t){if(!confirm("حذف ملف «"+t+"»؟"))return;work("بيحذف…");
-api("DELETE","/file",id).then(function(){delete files[id];setFiles(files);work();toast("اتحذف")}).catch(function(e){work();alert("الحذف ما تمش: "+why(e))})}
+api("DELETE","/file",id).then(function(){delete files[id];setFiles(files);drawNotes();try{localStorage.setItem(CACHE,JSON.stringify(files))}catch(e){}work();toast("اتحذف")}).catch(function(e){work();alert("الحذف ما تمش: "+why(e))})}
+
+/* ===== كتابة تحديثات في قايمة الجرس (الأدمن بس) =====
+   كل سطر بيتخزن على الـ Worker كملف PDF فاضي، والنص هو اسم الملف */
+var NID="p8000000";
+function drawNotes(){var bx=document.querySelector("#updWin .bx");if(!bx)return;var so=bx.querySelector(".so"),adm=ADMIN&&pass;
+bx.querySelectorAll(".un,.unadd").forEach(function(e){e.remove()});
+ofLecture(NID).forEach(function(f){var r=document.createElement("div"),t=document.createElement("span");r.className="rw un";t.textContent=label(f);t.dir="auto";t.style.flex="1";r.appendChild(t);
+if(adm){var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","حذف");x.style.cssText="background:none;border:0;color:var(--dim);cursor:pointer;padding:8px";x.onclick=function(){remove(f,label(f))};r.appendChild(x)}
+bx.insertBefore(r,so)});
+if(adm){var a=document.createElement("div"),i=document.createElement("input"),ok=document.createElement("button");a.className="unadd";a.style.cssText="display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--ln)";
+i.maxLength=60;i.placeholder="اكتب تحديث جديد…";i.dir="auto";i.style.cssText="flex:1;min-width:0;background:transparent;color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:16px";
+ok.type="button";ok.textContent="نشر";ok.style.cssText="border:0;border-radius:10px;padding:6px 14px;background:rgb(var(--rgb));color:#111;font-weight:700;cursor:pointer";
+ok.onclick=function(){addNote(i.value,ok)};i.onkeydown=function(e){if(e.key==="Enter")ok.click()};a.appendChild(i);a.appendChild(ok);bx.insertBefore(a,so)}}
+function addNote(v,btn){v=v.replace(/\|/g,"-").trim().slice(0,60);if(!v||btn.disabled)return;btn.disabled=true;
+var id=NID+"-"+Date.now().toString(36),pdf=new Blob(["%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"],{type:"application/pdf"});
+api("PUT","/file",id,pdf,null,v).then(function(r){files[id]=r.v+"|"+v;setFiles(JSON.parse(JSON.stringify(files)));try{localStorage.setItem(CACHE,JSON.stringify(files))}catch(e){}drawNotes();toast("اتنشر ✅")})
+.catch(function(e){btn.disabled=false;alert("النشر ما تمش: "+why(e))})}
+setTimeout(drawNotes,0);
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#updBtn"))drawNotes()},true);
 
 var panel;
 function drawPanel(note){if(!panel){panel=document.createElement("div");panel.id="pva";document.body.insertBefore(panel,document.body.firstChild)}
