@@ -582,6 +582,8 @@ html.lt body{background:radial-gradient(62% 56% at 50% 40%,rgba(var(--rgb),.2),t
 html.slp body{background:#1d1813}
 .cells{position:fixed;left:0;top:0;z-index:-1;pointer-events:none;will-change:transform;transition:opacity .35s}
 #anat{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+/* آيفون وآيباد: الصفحة بتكمّل ورا شريط العنوان، فالجسم يكمّل معاها */
+@supports (-webkit-touch-callout:none){#anat{height:calc(100vh + 130px)}}
 html:not(.lt):not(.slp) :is(.it,.sec h2,.oldc,.tabs button:not(.on)){text-shadow:0 1px 3px #050912,0 0 8px #050912}
 .rst,.anatC{background:rgba(8,13,25,.72)}.anatC{border-radius:10px;padding:5px 10px;opacity:1!important}
 html.lt .rst,html.lt .anatC,html.lt .links .rec{background:rgba(241,239,236,.9)!important}
@@ -675,6 +677,8 @@ function place(){
  if(W>=900&&matchMedia('(hover:hover) and (pointer:fine)').matches){S=clamp(Math.min(W/900,h/560),1.05,1.25);SH=S}
  else{S=clamp((fit-26-L.y)/800,.68,1.25);SH=S*(W<700?1.12:1)}
  var k=W<700?num('--body-mobile',10)/10:num('--body-pc',15)/15;S*=clamp(k,.6,2);SH*=clamp(k,.6,2);
+ /* الراس لازم تفضل أكبر من الدايرة اللي حوالين اللوجو على أي شاشة (الآيباد والموبايل بالعرض، والموبايلات الصغيرة) */
+ if(W<700)SH=clamp((L.r+6.5+7.5*S)/68,SH,S*1.2);else{var mn=(L.r+13)/60.5;if(S<mn)S=SH=mn}
  return{ph:W<700,wide:W>=1700}}
 
 /* ---------- المسارات ---------- */
@@ -700,7 +704,7 @@ function cap(p){var d=[0];for(var i=1;i<p.length;i++)d.push(d[i-1]+Math.hypot(p[
 
 function wire(){
  seed=7;tubes.forEach(function(b){g.deleteBuffer(b.vb);g.deleteBuffer(b.ib)});tubes=[];routes=[];sig=[];
- var P=place(),ph=P.ph,x=L.x,y=L.y,rr=L.r+(ph?6:9),vr=4.3*S,nr=ph?1.25:1.7,
+ var P=place(),ph=P.ph,x=L.x,y=L.y,rr=L.r+(ph?4.5:9),vr=4.3*S,nr=ph?1.25:1.7,
  art=Batch(RED,1),ven=Batch(BLUE,-1),nerve=Batch('#8fb8ff',2),i;
  function mm(p){return p.map(function(q){q=og(q);return Q(q[0],q[1],q[2])})}
  function arc(a,b,r,z){var p=[],n=28;for(var i=0;i<=n;i++){var t=a+(b-a)*i/n;p.push([x+Math.cos(t)*r,y+Math.sin(t)*r,z])}return p}
@@ -752,6 +756,10 @@ function wire(){
 /* ---------- خلايا الخلفية: نيرونات وكرات دم ونقط ضوء. ثابتة، بتترسم مرة واحدة لكل لون ---------- */
 var cl=document.getElementById('cells'),PAR=.6,csig='',ctop=-1;
 function cv(w,q){var e=document.createElement('canvas');e.width=Math.max(1,Math.round(w));e.height=Math.max(1,Math.round(q||w));return e}
+/* تصغير على مراحل (نص في نص): سفاري بيصغّر مرة واحدة فبيضيّع نقط ويطلّع بقع */
+function shrink(s,tw){while(s.width>tw*2){var e=cv(s.width/2,s.height/2);e.getContext('2d').drawImage(s,0,0,e.width,e.height);s=e}var o=cv(tw);o.getContext('2d').drawImage(s,0,0,o.width,o.height);return o}
+/* هالة ناعمة: طبقات خفيفة حوالين بعض */
+function halo(s,tw){var a=shrink(s,tw),o=cv(tw),q=o.getContext('2d'),n=18;for(var i=0;i<n;i++){var t=i*2.4,k=tw*.03*Math.sqrt(i/n);q.globalAlpha=1/(i+1);q.drawImage(a,Math.cos(t)*k,Math.sin(t)*k)}return o}
 function css(a,o){return'rgba('+a.map(function(x){return Math.round(clamp(x,0,1)*255)}).join(',')+','+o+')'}
 function lerp(a,b,t){return a.map(function(x,i){return x+(b[i]-x)*t})}
 /* كرة دم حمرا: قرص مقعّر من الناحيتين بنفس معادلة الشكل الحقيقي */
@@ -838,16 +846,16 @@ function cells(){
  var hw=ph?W*.36:230*S,gap=Math.max(40,W/2-hw),used=[[33,33,ph?46:62],[W-33,33,ph?46:62]];
  var nth=0;
  function cell(x,y,rad,kind,al){var n=Math.floor(R(0,3.99)),a=R(0,6.28),mk=kind!=='c'&&nth++%2===0;if(mk){kind='a';n=nth%4===1?0:1;a=R(-.38,.38);rad=ph?clamp(rad*1.5,21,27):clamp(rad*1.5,34,48);x=clamp(x,rad+5,W-rad-5)}
-  var k=kind==='a'?rad*1.08:rad*1.62;jobs.push(function(){var e=mk?minted(rk,n):sprite(rk,n)[kind];q.save();q.globalAlpha=al;q.translate(x,y);q.rotate(a);q.drawImage(e,-k,-k,2*k,2*k);
+  var k=kind==='a'?rad*1.08:rad*1.62;jobs.push(function(){var e=mk?minted(rk,n):sprite(rk,n)[kind];if(e.width>4*k*d)e=shrink(e,2*k*d);q.save();q.globalAlpha=al;q.translate(x,y);q.rotate(a);q.drawImage(e,-k,-k,2*k,2*k);
    q.restore()})}
  function nrn(x,y,sz,dir,al,blurred){var w=sz*23,sd=Math.floor(R(1,2e9)),ro=0,hb=W/2-108*S;
   /* لو محور النيرون هيدخل على الراس: يتلف لفوق جنبها بدل ما يعدّي من جواها */
-  if(y<L.y+175*S&&(dir>0?x+sz*10.5>hb:x-sz*10.5<W-hb)){ro=-dir*1.62;x=dir>0?Math.min(x,hb-sz*3.1):Math.max(x,W-hb+sz*3.1);y=Math.max(y,58+sz*10.2)}
+  if(y<L.y+175*S&&(dir>0?x+sz*10.5>hb:x-sz*10.5<W-hb)){ro=-dir*1.62;x=dir>0?clamp(x,sz*1.9,Math.max(sz*1.9,hb-sz*3.1)):clamp(x,Math.min(W-sz*1.9,W-hb+sz*3.1),W-sz*1.9);y=Math.max(y,58+sz*10.2)}
   var co=Math.cos(ro),si=Math.sin(ro);function U2(a,b){return[x+a*dir*sz*co-b*sz*si,y+a*dir*sz*si+b*sz*co,sz*1.6]}
   used.push([x,y,sz*3.4],U2(4,.8),U2(6.6,1.4));
   jobs.push(function(){var ks=seed;seed=sd;var t=cv(w*d,w*d),g2=t.getContext('2d');g2.scale(d,d);neuron(g2,w/2,w/2,sz,dir,col,hot,isL);seed=ks;
-   q.save();q.translate(x,y);q.rotate(ro);q.translate(-x,-y);if(!isL){var gl=cv(w/14,w/14),g3=gl.getContext('2d');g3.imageSmoothingQuality='high';g3.drawImage(t,0,0,gl.width,gl.height);q.globalCompositeOperation='lighter';q.imageSmoothingQuality='high';q.globalAlpha=al*.75;q.drawImage(gl,x-w/2,y-w/2,w,w);q.globalCompositeOperation='source-over'}
-   q.globalAlpha=al;if(blurred){var u=cv(w*.3,w*.3),g4=u.getContext('2d');g4.imageSmoothingQuality='high';g4.drawImage(t,0,0,u.width,u.height);t=u}q.drawImage(t,x-w/2,y-w/2,w,w);q.restore()})}
+   q.save();q.translate(x,y);q.rotate(ro);q.translate(-x,-y);if(!isL){var gl=halo(t,Math.min(t.width,Math.max(72,w/4)));q.globalCompositeOperation='lighter';q.imageSmoothingQuality='high';q.globalAlpha=al*.75;q.drawImage(gl,x-w/2,y-w/2,w,w);q.globalCompositeOperation='source-over'}
+   q.globalAlpha=al;if(blurred){t=shrink(t,w*.3)}q.drawImage(t,x-w/2,y-w/2,w,w);q.restore()})}
  [-1,1].forEach(function(sd){
   function X(f){return sd<0?gap*f:W-gap*f}
   var st=ph?430:540,sz=ph?15:clamp(gap*.062,15,30);
