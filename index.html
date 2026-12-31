@@ -1620,17 +1620,26 @@ api("DELETE","/file",id).then(function(){delete files[id];setFiles(files);drawNo
 var NID="p8000000";
 function drawNotes(){var bx=document.querySelector("#updWin .bx");if(!bx)return;var so=bx.querySelector(".so"),adm=ADMIN&&pass;
 bx.querySelectorAll(".un,.unadd").forEach(function(e){e.remove()});
-ofLecture(NID).forEach(function(f){var r=document.createElement("div"),t=document.createElement("span");r.className="rw un";t.textContent=label(f);t.dir="auto";t.style.flex="1";r.appendChild(t);
-if(adm){var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","حذف");x.style.cssText="background:none;border:0;color:var(--dim);cursor:pointer;padding:8px";x.onclick=function(){remove(f,label(f))};r.appendChild(x)}
+var G={};ofLecture(NID).forEach(function(f){var k=f.length===NID.length+10?f.slice(0,-1):f;(G[k]=G[k]||[]).push(f)});
+Object.keys(G).forEach(function(k){var fs=G[k],txt=fs.map(label).join(" "),r=document.createElement("div"),t=document.createElement("span");r.className="rw un";t.textContent=txt;t.dir="auto";t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere;padding:8px 0";r.appendChild(t);
+if(adm){var x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","حذف");x.style.cssText="background:none;border:0;color:var(--dim);cursor:pointer;padding:8px";x.onclick=function(){delNote(fs,txt)};r.appendChild(x)}
 bx.insertBefore(r,so)});
-if(adm){var a=document.createElement("div"),i=document.createElement("input"),ok=document.createElement("button");a.className="unadd";a.style.cssText="display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--ln)";
-i.maxLength=60;i.placeholder="اكتب تحديث جديد…";i.dir="auto";i.style.cssText="flex:1;min-width:0;background:transparent;color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:16px";
+bx.querySelectorAll(".none").forEach(function(e){e.remove()});if(!adm&&!ofLecture(NID).length){var em=document.createElement("p");em.className="so none";em.textContent="مفيش تحديثات دلوقتي";em.style.border="0";bx.appendChild(em);so=null}
+if(adm){var a=document.createElement("div"),i=document.createElement("textarea"),ok=document.createElement("button");a.className="unadd";a.style.cssText="display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--ln)";
+i.maxLength=300;i.rows=2;i.placeholder="اكتب تحديث جديد…";i.dir="auto";i.style.cssText="resize:vertical;font-family:inherit;flex:1;min-width:0;background:transparent;color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:16px";
 ok.type="button";ok.textContent="نشر";ok.style.cssText="border:0;border-radius:10px;padding:6px 14px;background:rgb(var(--rgb));color:#111;font-weight:700;cursor:pointer";
-ok.onclick=function(){addNote(i.value,ok)};i.onkeydown=function(e){if(e.key==="Enter")ok.click()};a.appendChild(i);a.appendChild(ok);bx.insertBefore(a,so)}}
-function addNote(v,btn){v=v.replace(/\|/g,"-").trim().slice(0,60);if(!v||btn.disabled)return;btn.disabled=true;
-var id=NID+"-"+Date.now().toString(36),pdf=new Blob(["%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"],{type:"application/pdf"});
-api("PUT","/file",id,pdf,null,v).then(function(r){files[id]=r.v+"|"+v;setFiles(JSON.parse(JSON.stringify(files)));try{localStorage.setItem(CACHE,JSON.stringify(files))}catch(e){}drawNotes();toast("اتنشر ✅")})
-.catch(function(e){btn.disabled=false;alert("النشر ما تمش: "+why(e))})}
+ok.onclick=function(){addNote(i.value,ok)};i.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();ok.click()}};a.appendChild(i);a.appendChild(ok);bx.insertBefore(a,so)}}
+function saveNotes(){try{localStorage.setItem(CACHE,JSON.stringify(files))}catch(e){}render();drawNotes()}
+/* الكلام الطويل بيتقسم أجزاء، كل جزء أقل من 55 حرف */
+function parts(v){var out=[""];v.split(" ").forEach(function(w){while(w.length>55){out.push(w.slice(0,55));w=w.slice(55)}var last=out[out.length-1];if((last+" "+w).trim().length<=55)out[out.length-1]=(last+" "+w).trim();else out.push(w)});return out.filter(Boolean)}
+function addNote(v,btn){v=v.replace(/\|/g,"-").replace(/\s+/g," ").trim().slice(0,300);if(!v||btn.disabled)return;btn.disabled=true;
+var base=NID+"-"+Date.now().toString(36),pdf=new Blob(["%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF"],{type:"application/pdf"}),got={},chain=Promise.resolve();
+parts(v).forEach(function(p,n){var id=base+n;chain=chain.then(function(){return api("PUT","/file",id,pdf,null,p).then(function(r){got[id]=r.v+"|"+p})})});
+chain.then(function(){for(var k in got)files[k]=got[k];saveNotes();toast("اتنشر ✅")})
+.catch(function(e){for(var k in got)files[k]=got[k];saveNotes();alert("النشر ما تمش كامل: "+why(e))})}
+function delNote(ids,txt){if(!confirm("حذف «"+txt+"»؟"))return;var chain=Promise.resolve();
+ids.forEach(function(id){chain=chain.then(function(){return api("DELETE","/file",id).then(function(){delete files[id]})})});
+chain.then(function(){saveNotes();toast("اتحذف")}).catch(function(e){saveNotes();alert("الحذف ما تمش: "+why(e))})}
 setTimeout(drawNotes,0);
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#updBtn"))drawNotes()},true);
 
@@ -1699,38 +1708,20 @@ html.slp #updWin{--bg:#2a2219;--fg:#ecd9bd;--dim:#b9a184;--ln:rgba(236,217,189,.
 </style>
 <button id="updBtn" type="button" title="التحديثات" aria-label="التحديثات" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>
 <div id="updWin" role="dialog" aria-label="الجديد في السايت" hidden><div class="bx" tabindex="-1">
-<div class="rw">عارض PDF</div>
-<div class="rw">أسئلة المقالي</div>
-<details><summary><b>أسئلة General</b><i id="updN"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in" id="updList"></div></details>
-<details><summary><b>أسئلة التيمات</b><i>3</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="in tm">
-<h4 class="en">TEAM ELdahaiha</h4>
-<ul><li><span>Assessment of fluid balance</span></li><li><span>Blood transfusion</span></li><li><span>Approach to vomiting</span></li><li><span>Positioning &amp; Transportation</span></li></ul>
-<h4 class="en">TEAM Apex</h4>
-<ul><li><span>Positioning &amp; Transportation</span></li></ul>
-<h4 class="en">TEAM Med 3</h4>
-<ul><li><span>Basic Life Support</span></li><li><span>Syncope</span></li><li><span>First aid of allergic</span></li><li><span>Fundus examination</span></li><li><span>Approach to vomiting</span></li></ul>
-</div></details>
-<p class="so">باقي الأسئلة هتضاف قريباً</p>
 </div></div>
 <script>
 (function(){
 var b=document.getElementById("updBtn"),w=document.getElementById("updWin"),list=document.getElementById("updList"),num=document.getElementById("updN"),box=w.querySelector(".bx"),y0=0;
 /* أسامي BMSP اللي ليها أسئلة في تاب General (بتتقري من الشيت) */
 var FIXED=["Basic Life Support", "Assessment of fluid balance", "Blood transfusion", "Fluid therapy", "Control of bleeding", "Chest & Heart Examination", "Syncope", "First aids of drowning", "First aid of allergic", "Positioning & Transportation", "Approach to vomiting", "First aid of syncope", "Fundus examination", "Principals of Wound Care", "First aid of bites"];
-function fill(){list.innerHTML="";var G=BQ.General||{};D.forEach(function(m){if(m.n!=="BMSP")return;m.s.forEach(function(s){
-var names=s[1].split("|").filter(function(t){var q=G[norm(s[0])+"|"+norm(t)];return FIXED.indexOf(t)>-1||q&&q.length});if(!names.length)return;
-var h=document.createElement("h4");h.textContent=AR[s[0]]||s[0];var u=document.createElement("ul");
-names.forEach(function(t){var li=document.createElement("li"),n=document.createElement("span");n.textContent=t.replace("Principals","Principles");li.appendChild(n);u.appendChild(li)});
-list.appendChild(h);list.appendChild(u)})});num.textContent=list.querySelectorAll("li").length;
-if(!list.firstChild){num.textContent="";list.textContent="أسامي المحاضرات بتتحمّل…";setTimeout(function(){if(!w.hidden)fill()},1000)}}
+function fill(){}
 /* القايمة بتنزل تحت الجرس، وأي دوسة بره أو سكرول بيقفلها، والجرس بيفضل مكانه */
 function close(){if(!w.hidden)saw();w.hidden=true;b.setAttribute("aria-expanded","false")}
 function put(){var r=b.getBoundingClientRect(),t=Math.max(8,r.bottom+8);box.style.top=t+"px";box.style.right=Math.max(12,document.documentElement.clientWidth-r.right)+"px";box.style.maxHeight=Math.max(160,innerHeight-t-16)+"px"}
 /* الجرس بيقارن اللي مكتوب في القايمة باللي الطالب شافه قبل كده على جهازه.
    أي سطر أو محاضرة جديدة = يهتز. لما يفتح القايمة يتسجل إنه شافها ويهدى */
 var KEY="sem5-upd-seen",mem=null;
-function items(){var o=[];w.querySelectorAll(".rw").forEach(function(e){o.push(e.textContent.trim())});list.querySelectorAll("li").forEach(function(e){o.push("G|"+e.textContent.trim())});
-w.querySelectorAll(".tm h4").forEach(function(h){var u=h.nextElementSibling;if(u)u.querySelectorAll("li").forEach(function(e){o.push(h.textContent.trim()+"|"+e.textContent.trim())})});return o}
+function items(){var o=[];w.querySelectorAll(".rw").forEach(function(e){o.push(e.textContent.replace("✕","").trim())});return o}
 function seen(){if(mem)return mem;try{mem=JSON.parse(localStorage.getItem(KEY))}catch(e){}return mem=Array.isArray(mem)?mem:[]}
 function look(){if(w.hidden)fill();var k=seen();b.classList.toggle("new",items().some(function(t){return k.indexOf(t)<0}))}
 function saw(){var k=seen();items().forEach(function(t){if(k.indexOf(t)<0)k.push(t)});try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){}b.classList.remove("new")}
