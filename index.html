@@ -1017,7 +1017,10 @@ function work(){if(!jobs.length||quiet&&performance.now()-moved<400)return;var t
 function warm(){['d','l','s'].forEach(function(k){MT.forEach(function(_,n){jobs.push(function(){minted(k,n)})})});['d','l','s'].forEach(function(k){TILT.forEach(function(_,n){jobs.push(function(){sprite(k,n)})})})}
 function mote(c1,c2){var e=cv(32),q=e.getContext('2d'),g=q.createRadialGradient(16,16,0,16,16,13);g.addColorStop(0,css(c1,1));g.addColorStop(.35,css(c2,.7));g.addColorStop(1,css(c2,0));q.fillStyle=g;q.fillRect(0,0,32,32);return e}
 /* كل مديول خلفيته بتترسم مرة واحدة وبتتشال جاهزة، فالتنقل بينهم مجرد تبديل. وباقي المديولات بتتجهز بهدوء بعد ما الصفحة تفتح */
-function swap(nw){if(nw===cl)return;nw.style.transform=cl.style.transform;nw.style.opacity=0;cl.parentNode.insertBefore(nw,cl.nextSibling);void nw.offsetWidth;nw.style.opacity=1;var old=cl;cl=nw;ctop=-1;old.style.opacity=0;setTimeout(function(){if(old!==cl)old.remove();tidy()},420)}
+function swap(nw){if(nw===cl)return;nw.style.transform=cl.style.transform;
+ /* نفس الرسمة بس أطول (الصفحة طولت لما الملفات وصلت): بدّل في نفس اللحظة من غير تلاشي */
+ if(cl._k&&cl._k===nw._k){nw.style.transition='none';nw.style.opacity=1;cl.style.transition='none';cl.style.opacity=0;cl.parentNode.insertBefore(nw,cl);cl.remove();cl=nw;ctop=-1;void nw.offsetWidth;nw.style.transition='';tidy();return}
+ cl.style.transition=nw.style.transition='';nw.style.opacity=0;cl.parentNode.insertBefore(nw,cl.nextSibling);void nw.offsetWidth;nw.style.opacity=1;var old=cl;cl=nw;ctop=-1;old.style.opacity=0;setTimeout(function(){if(old!==cl)old.remove();tidy()},420)}
 function tidy(){while(bagL.length>(lowM?2:4)){for(var i=0;i<bagL.length&&bag[bagL[i]]===cl;)i++;var k=bagL.splice(i,1)[0],e=bag[k];delete bag[k];if(e&&e!==cl){e.remove();e.width=e.height=0}}}
 function csg(){var Hc=Math.ceil(h+Math.max(docH-h,2200)*PAR);return[W,h,Math.ceil(Hc/300),A+'/'+B+'/'+lt+slp].join('|')}
 function cells(){var sg=csg();if(sg===csig)return;csig=sg;jobs=[];quiet=false;jt=performance.now();
@@ -1028,10 +1031,11 @@ function paintCells(sg,show){
  var ph=W<700,Hc=Math.ceil(h+Math.max(docH-h,2200)*PAR);
  MT.forEach(function(_,n){if(mint[n]&&mint[n].ok)return;for(var j=0;j<MN;j+=16)(function(j){jobs.push(function(){if(!(mint[n]&&mint[n].ok))mintRows(n,j,Math.min(MN,j+16))})})(j);jobs.push(function(){mint[n].ok=true})});
  var d=Math.min(devicePixelRatio||1,1.5,Math.sqrt(6e6/(W*Hc))),nw=document.createElement('canvas'),q=nw.getContext('2d'),w0=W,isL=lt,isS=slp,rk=lt?'l':slp?'s':'d',i,y,keep=seed;seed=4211;
- nw.width=Math.round(W*d);nw.height=Math.round(Hc*d);nw.setAttribute('aria-hidden','true');nw.className='cells';nw.style.width=W+'px';nw.style.height=Hc+'px';q.setTransform(d,0,0,d,0,0);
+ nw.width=Math.round(W*d);nw.height=Math.round(Hc*d);nw.setAttribute('aria-hidden','true');nw.className='cells';nw._k=[W,h,A+'/'+B+'/'+lt+slp].join('|');nw.style.width=W+'px';nw.style.height=Hc+'px';q.setTransform(d,0,0,d,0,0);
  var col=isL?A.map(function(x){return x*.86}):lerp(A,B,.35),hot=isL?[1,1,1]:lerp(B,[1,1,1],.6),mt=mote(isL?col:hot,isL?col:B);
  /* نقط الضوء */
- var dots=[];for(i=0;i<W*Hc/(ph?5200:8200)*(isL?.6:1);i++){var x=R(0,W),yy=R(0,Hc),o=Math.min(1,.35+Math.abs(x-W/2)/(W*.35)),z=R(0,1),al=(isL?.4:.55)*o*R(.25,1);dots.push([x,yy,z>.94?R(2.2,4):R(.5,1.5),al])}
+ /* كل حتة ليها أرقامها الثابتة، فمكان النيرونز والكرات والنقط ما يتغيرش لو الصفحة طولت */
+ var dots=[],bn=Math.round(W*300/(ph?5200:8200)*(isL?.6:1));for(y=0;y<Hc;y+=300)for(seed=4211+y,i=0;i<bn;i++){var x=R(0,W),yy=y+R(0,300),o=Math.min(1,.35+Math.abs(x-W/2)/(W*.35)),z=R(0,1),al=(isL?.4:.55)*o*R(.25,1);dots.push([x,yy,z>.94?R(2.2,4):R(.5,1.5),al])}
  jobs.push(function(){dots.forEach(function(p){var k=p[2]*3;q.globalAlpha=p[3];q.drawImage(mt,p[0]-k,p[1]-k,2*k,2*k)})});
  var hw=ph?W*.36:230*S,gap=Math.max(40,W/2-hw),used=[[33,33,ph?46:62],[W-33,33,ph?46:62]];
  var nth=0;
@@ -1048,11 +1052,14 @@ function paintCells(sg,show){
    q.globalAlpha=al;if(blurred){t=shrink(t,w*.3)}q.drawImage(t,x-w/2,y-w/2,w,w);q.restore()})}
  [-1,1].forEach(function(sd){
   function X(f){return sd<0?gap*f:W-gap*f}
-  var st=ph?430:540,sz=ph?15:clamp(gap*.062,15,30);
+  nth=0;seed=12342+sd;
+ var st=ph?430:540,sz=ph?15:clamp(gap*.062,15,30);
   for(y=(ph?175:235)+(sd>0?st*.42:0);y<Hc;y+=st*R(.9,1.12)){nrn(X(ph?R(.05,.4):R(.3,.55)),y,sz*R(.9,1.15),-sd,isS?.4:isL?.62:.8,false);
    var fx=R(.1,.85),fy=y+st*R(.42,.55),fd=sd*(R(0,1)<.5?1:-1);if(gap>230&&!isL)nrn(X(fx),fy,sz*.62,fd,isS?.25:.4,true)}
   var sr=(ph?210:clamp(gap*.62,190,300))*(isL?1.45:1);
+  seed=21938+sd;
   for(y=(ph?80:70)+(sd>0?sr*.5:0);y<Hc;y+=sr*R(.75,1.25)){var rd=ph?R(11,20):R(17,36),x2=X(ph?R(.12,.75):R(.08,.88)),kd=R(0,1)<.6?'a':'b',ok=used.every(function(u){return Math.hypot(u[0]-x2,u[1]-y)>u[2]+rd});if(ok)cell(x2,y,rd,isL?'a':kd,isS?.5:.92)}
+  seed=7300+sd;
   for(y=(sd<0?h*.62:h*.2);y<Hc;y+=h*R(.85,1.25)*(isL?1.5:1))cell(sd<0?-(ph?6:gap*.02):W+(ph?6:gap*.02),y,ph?38:clamp(gap*.3,60,130),'c',isS?.35:isL?.42:.6)});
  seed=keep;
  jobs.push(function(){bag[sg]=nw;bagL.push(sg);if(show&&csig===sg){swap(nw);if(window.siteUp)siteUp()}tidy()})}
