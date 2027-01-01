@@ -1213,6 +1213,8 @@ html.slp #pv{--pb:#17130e;--ps:#241d15;--pf:#ecd9bd;--pd:#b9a184;--pl:rgba(236,2
 #pv .pg .tl .pkm{position:absolute;background:rgba(30,107,255,.3);pointer-events:none}
 #pv .pg .tl .pkh{position:absolute;width:32px;height:32px;margin-left:-16px;touch-action:none;z-index:3}
 #pv .pg .tl .pkh::after{content:"";position:absolute;left:8px;top:0;width:16px;height:16px;border-radius:50%;background:#1e6bff}
+#pv .pklens{position:fixed;width:200px;height:70px;border-radius:35px;border:2px solid #1e6bff;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;z-index:60}
+#pv .pklens[hidden]{display:none}
 #pv .pkbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:8px;padding:8px;border-radius:14px;background:#111a2b;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #pv .pkbar[hidden]{display:none}
 #pv .pkbar button{border:0;border-radius:10px;padding:10px 20px;background:#fff;color:#111a2b;font-weight:700;font-size:15px}
@@ -1328,7 +1330,7 @@ var d=p.tl=document.createElement("div"),n=p.n;d.className="tl";d.dir="ltr";d.on
 p.pg.getTextContent().then(function(tc){if(p.tl!==d||p.n!==n)return;pdfjsLib.renderTextLayer({textContentSource:tc,container:d,viewport:p.pg.getViewport({scale:p.el.clientWidth/p.pg.getViewport({scale:1}).width})}).promise}).catch(function(){})}
 /* تحديد زي Edge: دوسة تحدد الكلمة، وعلامتين بنرسمهم ونحركهم بنفسنا */
 var pk=null,pkBar=null;
-function pkClear(){document.querySelectorAll("#pv .pkm,#pv .pkh").forEach(function(e){e.remove()});if(pkBar)pkBar.hidden=true;pk=null}
+function pkClear(){document.querySelectorAll("#pv .pkm,#pv .pkh").forEach(function(e){e.remove()});if(pkBar)pkBar.hidden=true;document.querySelectorAll("#pv .pklens").forEach(function(e){e.hidden=true});pk=null}
 function wordAt(sp,x){var t=sp.firstChild,re=/\S+/g,m,best=null,bd=1e9;if(!t||t.nodeType!==3)return;
 while((m=re.exec(t.data))){var r=document.createRange();r.setStart(t,m.index);r.setEnd(t,re.lastIndex);var q=r.getBoundingClientRect(),dx=Math.max(q.left-x,0,x-q.right);if(dx<bd){bd=dx;best=[m.index,re.lastIndex]}}return best}
 /* أقرب كلمة للنقطة: السطر الأول وبعدين المكان في السطر */
@@ -1338,19 +1340,43 @@ if(best===null)return;var o=charAt(all[best],x);return{n:best,s:o,e:o}}
 function charAt(sp,x){var t=sp.firstChild,r=document.createRange(),o=0,bd=1e9;
 for(var i=0;i<t.data.length;i++){r.setStart(t,i);r.setEnd(t,i+1);var q=r.getBoundingClientRect(),dx=Math.max(q.left-x,0,x-q.right);if(dx<bd){bd=dx;var past=x>q.left+q.width/2,rtl=/[\u0590-\u08FF\uFB1D-\uFEFC]/.test(t.data[i]);o=past!==rtl?i+1:i}}return o}
 function before(a,b){return a.n<b.n||(a.n===b.n&&a.s<b.s)}
-function pkDraw(){var d=pk.d,all=pk.all,x=pk.a,y=pk.b,out=[],base=d.getBoundingClientRect(),rects=[];
+/* ترتيب القراءة: سطر سطر حسب المكان على الصفحة، والسطر العربي من اليمين (والإنجليزي والأرقام جواه من الشمال) */
+function readOrder(list){var it=list.map(function(sp){var q=sp.getBoundingClientRect();return{sp:sp,x:q.left,y:q.top+q.height/2,h:q.height}}),lines=[],out=[];
+it.sort(function(a,b){return a.y-b.y}).forEach(function(a){var l=lines[lines.length-1];if(l&&Math.abs(a.y-l[0].y)<l[0].h*.5)l.push(a);else lines.push([a])});
+lines.forEach(function(l){l.sort(function(a,b){return a.x-b.x});var txt=l.map(function(a){return a.sp.textContent}).join("");
+if((txt.match(/[\u0590-\u08FF\uFB1D-\uFEFC]/g)||[]).length>(txt.match(/[a-z]/gi)||[]).length){l.reverse();
+for(var i=0;i<l.length;i++){if(!/[a-z0-9]/i.test(l[i].sp.textContent))continue;var j=i,k=i;while(++k<l.length&&!/[\u0620-\u064A\u0671-\u06D3\uFB50-\uFEFC]/.test(l[k].sp.textContent))if(/[a-z0-9]/i.test(l[k].sp.textContent))j=k;
+l.splice.apply(l,[i,j-i+1].concat(l.slice(i,j+1).reverse()));i=j}}
+l.forEach(function(a){out.push(a.sp)})});return out}
+/* الفاصل بين حتتين ورا بعض: سطر جديد، مسافة، أو ولا حاجة (نفس الكلمة) */
+function gap(a,b){var p=a.getBoundingClientRect(),q=b.getBoundingClientRect();if(Math.abs((p.top+p.height/2)-(q.top+q.height/2))>=p.height*.5)return"\n";
+if(/\s$/.test(a.textContent)||/^\s/.test(b.textContent))return"";return Math.max(q.left-p.right,p.left-q.right)>p.height*.15?" ":""}
+function pkDraw(){var d=pk.d,all=pk.all,x=pk.a,y=pk.b,out="",prev=null,base=d.getBoundingClientRect(),rects=[];
 d.querySelectorAll(".pkm").forEach(function(e){e.remove()});
-for(var i=x.n;i<=y.n;i++){var t=all[i].firstChild;if(!t||t.nodeType!==3)continue;var from=i===x.n?x.s:0,to=i===y.n?y.e:t.data.length;out.push(t.data.slice(from,to));
+for(var i=x.n;i<=y.n;i++){var t=all[i].firstChild;if(!t||t.nodeType!==3)continue;var from=i===x.n?x.s:0,to=i===y.n?y.e:t.data.length;if(prev)out+=gap(prev,all[i]);prev=all[i];out+=t.data.slice(from,to);
 var r=document.createRange();r.setStart(t,from);r.setEnd(t,to);Array.prototype.forEach.call(r.getClientRects(),function(c){rects.push(c);var m=document.createElement("i");m.className="pkm";m.style.cssText="left:"+(c.left-base.left)+"px;top:"+(c.top-base.top)+"px;width:"+c.width+"px;height:"+c.height+"px";d.appendChild(m)})}
-pk.text=out.join("\n");var f=rects[0],l=rects[rects.length-1];if(!f)return;
+pk.text=out.normalize("NFKC");var f=rects[0],l=rects[rects.length-1];if(!f)return;
 [[f.left,f.bottom],[l.right,l.bottom]].forEach(function(q,k){pk.h[k].style.left=(q[0]-base.left)+"px";pk.h[k].style.top=(q[1]-base.top)+"px"});pkShow()}
+/* العدسة: صورة مكبرة للمكان اللي بتحدده، فوق الصابع */
+var lens=document.createElement("canvas");lens.className="pklens";lens.hidden=true;
+function showLens(n,off,fy){var t=pk.all[n].firstChild,r=document.createRange();r.setStart(t,off);r.collapse(true);var c=r.getBoundingClientRect(),pg=pk.d.parentNode,b=pg.getBoundingClientRect();
+var W=200,H=70,Z=1.8,D=window.devicePixelRatio||1,cx=c.left,cy=c.top+c.height/2,g=lens.getContext("2d");if(!lens.parentNode)o.appendChild(lens);lens.width=W*D;lens.height=H*D;lens.hidden=false;
+g.setTransform(D*Z,0,0,D*Z,D*(W/2-cx*Z),D*(H/2-cy*Z));g.fillStyle="#fff";g.fillRect(b.left,b.top,b.width,b.height);
+pg.querySelectorAll("canvas").forEach(function(v,i){if(!v.width)return;g.globalCompositeOperation=v.className==="hlc"?"multiply":"source-over";g.drawImage(v,b.left,b.top,b.width,b.height)});
+g.globalCompositeOperation="source-over";g.fillStyle="rgba(30,107,255,.3)";pk.d.querySelectorAll(".pkm").forEach(function(m){var q=m.getBoundingClientRect();g.fillRect(q.left,q.top,q.width,q.height)});
+g.fillStyle="#1e6bff";g.fillRect(cx-.75,c.top,1.5,c.height);
+var top=cy-H-50;if(top<8)top=fy+40;lens.style.left=Math.max(8,Math.min(innerWidth-W-8,cx-W/2))+"px";lens.style.top=top+"px"}
 function handle(k){var h=document.createElement("b"),off=null,fix=null;h.className="pkh";
-h.onpointerdown=function(e){e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);var c=k?{n:pk.a.n,s:pk.a.s,e:pk.a.s}:{n:pk.b.n,s:pk.b.e,e:pk.b.e};fix=c;var q=h.getBoundingClientRect();off={x:e.clientX-(q.left+q.width/2),y:e.clientY-(q.top-6)}};
+h.onpointerdown=function(e){e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);var c=k?{n:pk.a.n,s:pk.a.s,e:pk.a.s}:{n:pk.b.n,s:pk.b.e,e:pk.b.e};fix=c;var m=k?{n:pk.b.n,o:pk.b.e}:{n:pk.a.n,o:pk.a.s};showLens(m.n,m.o,e.clientY);var q=h.getBoundingClientRect();off={x:e.clientX-(q.left+q.width/2),y:e.clientY-(q.top-6)}};
 h.onpointermove=function(e){if(!off||!pk)return;var box=sc.getBoundingClientRect();if(e.clientY>box.bottom-60)sc.scrollTop+=12;else if(e.clientY<box.top+60)sc.scrollTop-=12;
-var w=near(pk.all,e.clientX-off.x,e.clientY-off.y);if(!w||(w.n===fix.n&&w.s===fix.s))return;var first=before(w,fix);pk.a=first?w:fix;pk.b=first?fix:w;pkDraw()};
-h.onpointerup=h.onpointercancel=function(){off=null};return h}
-function pkTap(d,ev){var sp=ev.target;if(sp.tagName!=="SPAN")return;var all=Array.prototype.slice.call(d.querySelectorAll("span")),w=wordAt(sp,ev.clientX);if(!w)return;pkClear();
-var it={n:all.indexOf(sp),s:w[0],e:w[1]};pk={d:d,all:all,a:it,b:it,h:[handle(0),handle(1)]};d.appendChild(pk.h[0]);d.appendChild(pk.h[1]);pkDraw()}
+var w=near(pk.all,e.clientX-off.x,e.clientY-off.y);if(!w||(w.n===fix.n&&w.s===fix.s))return;var first=before(w,fix);pk.a=first?w:fix;pk.b=first?fix:w;pkDraw();showLens(w.n,w.s,e.clientY)};
+h.onpointerup=h.onpointercancel=function(){off=null;lens.hidden=true};return h}
+function pkTap(d,ev){var sp=ev.target;if(sp.tagName!=="SPAN")return;var all=readOrder(Array.prototype.slice.call(d.querySelectorAll("span"))),w=wordAt(sp,ev.clientX);if(!w)return;pkClear();
+var n=all.indexOf(sp),first={n:n,s:w[0],e:w[1]},last={n:n,s:w[0],e:w[1]};
+/* لو الكلمة متقسمة على كذا حتة (حرف حرف) نلمها كلها */
+while(first.s===0&&first.n>0){var p=all[first.n-1].textContent;if(!p||/\s$/.test(p)||gap(all[first.n-1],all[first.n]))break;first={n:first.n-1,s:Math.max(p.search(/\S+$/),0),e:p.length}}
+while(last.e===all[last.n].textContent.length&&last.n<all.length-1){var q=all[last.n+1].textContent;if(!/^\S/.test(q)||gap(all[last.n],all[last.n+1]))break;last={n:last.n+1,s:0,e:q.match(/^\S+/)[0].length}}
+pk={d:d,all:all,a:first,b:last,h:[handle(0),handle(1)]};d.appendChild(pk.h[0]);d.appendChild(pk.h[1]);pkDraw()}
 function pkShow(){if(!pkBar){pkBar=document.createElement("div");pkBar.className="pkbar";o.appendChild(pkBar);
 [["نسخ",function(b){var t=pk&&pk.text;if(!t)return;var ok=function(){b.textContent="اتنسخ ✓"},old=function(){var a=document.createElement("textarea");a.value=t;o.appendChild(a);a.select();if(document.execCommand("copy"))ok();a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()}],["إلغاء",pkClear]].forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k[0];b.onclick=function(){k[1](b)};pkBar.appendChild(b)})}
 pkBar.firstChild.textContent="نسخ";pkBar.hidden=false}
