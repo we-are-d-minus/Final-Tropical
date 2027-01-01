@@ -1333,7 +1333,10 @@ function wordAt(sp,x){var t=sp.firstChild,re=/\S+/g,m,best=null,bd=1e9;if(!t||t.
 while((m=re.exec(t.data))){var r=document.createRange();r.setStart(t,m.index);r.setEnd(t,re.lastIndex);var q=r.getBoundingClientRect(),dx=Math.max(q.left-x,0,x-q.right);if(dx<bd){bd=dx;best=[m.index,re.lastIndex]}}return best}
 /* أقرب كلمة للنقطة: السطر الأول وبعدين المكان في السطر */
 function near(all,x,y){var best=null,bd=1e9;all.forEach(function(sp,n){if(!sp.textContent.trim())return;var q=sp.getBoundingClientRect(),v=Math.max(q.top-y,0,y-q.bottom)*20+Math.max(q.left-x,0,x-q.right);if(v<bd){bd=v;best=n}});
-if(best===null)return;var w=wordAt(all[best],x);return w&&{n:best,s:w[0],e:w[1]}}
+if(best===null)return;var o=charAt(all[best],x);return{n:best,s:o,e:o}}
+/* مكان المؤشر بين الحروف، عشان السحب يبقى حرف حرف */
+function charAt(sp,x){var t=sp.firstChild,r=document.createRange(),o=0,bd=1e9;
+for(var i=0;i<t.data.length;i++){r.setStart(t,i);r.setEnd(t,i+1);var q=r.getBoundingClientRect(),dx=Math.max(q.left-x,0,x-q.right);if(dx<bd){bd=dx;var past=x>q.left+q.width/2,rtl=/[\u0590-\u08FF\uFB1D-\uFEFC]/.test(t.data[i]);o=past!==rtl?i+1:i}}return o}
 function before(a,b){return a.n<b.n||(a.n===b.n&&a.s<b.s)}
 function pkDraw(){var d=pk.d,all=pk.all,x=pk.a,y=pk.b,out=[],base=d.getBoundingClientRect(),rects=[];
 d.querySelectorAll(".pkm").forEach(function(e){e.remove()});
@@ -1342,9 +1345,9 @@ var r=document.createRange();r.setStart(t,from);r.setEnd(t,to);Array.prototype.f
 pk.text=out.join("\n");var f=rects[0],l=rects[rects.length-1];if(!f)return;
 [[f.left,f.bottom],[l.right,l.bottom]].forEach(function(q,k){pk.h[k].style.left=(q[0]-base.left)+"px";pk.h[k].style.top=(q[1]-base.top)+"px"});pkShow()}
 function handle(k){var h=document.createElement("b"),off=null,fix=null;h.className="pkh";
-h.onpointerdown=function(e){e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);fix=k?pk.a:pk.b;var q=h.getBoundingClientRect();off={x:e.clientX-(q.left+q.width/2),y:e.clientY-(q.top-6)}};
+h.onpointerdown=function(e){e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);var c=k?{n:pk.a.n,s:pk.a.s,e:pk.a.s}:{n:pk.b.n,s:pk.b.e,e:pk.b.e};fix=c;var q=h.getBoundingClientRect();off={x:e.clientX-(q.left+q.width/2),y:e.clientY-(q.top-6)}};
 h.onpointermove=function(e){if(!off||!pk)return;var box=sc.getBoundingClientRect();if(e.clientY>box.bottom-60)sc.scrollTop+=12;else if(e.clientY<box.top+60)sc.scrollTop-=12;
-var w=near(pk.all,e.clientX-off.x,e.clientY-off.y);if(!w)return;var first=before(w,fix);pk.a=first?w:fix;pk.b=first?fix:w;pkDraw()};
+var w=near(pk.all,e.clientX-off.x,e.clientY-off.y);if(!w||(w.n===fix.n&&w.s===fix.s))return;var first=before(w,fix);pk.a=first?w:fix;pk.b=first?fix:w;pkDraw()};
 h.onpointerup=h.onpointercancel=function(){off=null};return h}
 function pkTap(d,ev){var sp=ev.target;if(sp.tagName!=="SPAN")return;var all=Array.prototype.slice.call(d.querySelectorAll("span")),w=wordAt(sp,ev.clientX);if(!w)return;pkClear();
 var it={n:all.indexOf(sp),s:w[0],e:w[1]};pk={d:d,all:all,a:it,b:it,h:[handle(0),handle(1)]};d.appendChild(pk.h[0]);d.appendChild(pk.h[1]);pkDraw()}
