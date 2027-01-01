@@ -1210,6 +1210,9 @@ html.slp #pv{--pb:#17130e;--ps:#241d15;--pf:#ecd9bd;--pd:#b9a184;--pl:rgba(236,2
 #pv .pg canvas.hlc{mix-blend-mode:multiply}
 #pv .pg .tl{position:absolute;inset:0;overflow:hidden;z-index:2;line-height:1;text-align:left;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #pv .pg .tl span,#pv .pg .tl br{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text;-webkit-user-select:text;user-select:text}
+#pv .pg .tl span{z-index:1}
+#pv .pg .tl .eoc{display:block;position:absolute;left:0;right:0;top:100%;bottom:0;z-index:0;cursor:default;-webkit-user-select:none;user-select:none}
+#pv .pg .tl.selecting .eoc{top:0}
 #pv .pg .tl ::selection{background:rgba(30,107,255,.35)}
 #pv.night .pg canvas.hlc{mix-blend-mode:normal;opacity:.45}
 #pv.night .pg{background:#111}
@@ -1320,7 +1323,17 @@ function setTool(t){tool=t;mark();o.classList.toggle("opt",!!pick[t]);if(t!=="ha
 /* طبقة نص شفافة فوق الصفحة عشان التحديد والنسخ، بتظهر مع أداة "تحديد النص" بس */
 function textLayer(p){if(p.tl){p.tl.remove();p.tl=null}if(tool!=="sel"||!p.live||!p.pg)return;
 var d=p.tl=document.createElement("div"),n=p.n;d.className="tl";d.dir="ltr";d.style.setProperty("--scale-factor",p.el.clientWidth/p.pg.getViewport({scale:1}).width);p.el.appendChild(d);
-p.pg.getTextContent().then(function(tc){if(p.tl!==d||p.n!==n)return;pdfjsLib.renderTextLayer({textContentSource:tc,container:d,viewport:p.pg.getViewport({scale:p.el.clientWidth/p.pg.getViewport({scale:1}).width})})}).catch(function(){})}
+p.pg.getTextContent().then(function(tc){if(p.tl!==d||p.n!==n)return;pdfjsLib.renderTextLayer({textContentSource:tc,container:d,viewport:p.pg.getViewport({scale:p.el.clientWidth/p.pg.getViewport({scale:1}).width})}).promise.then(function(){var e=document.createElement("div");e.className="eoc";d.appendChild(e)})}).catch(function(){})}
+/* من غير ده التحديد بينط لآخر الصفحة لما الصباع يعدي على فراغ: بنحط حاجز ورا آخر كلمة متحددة ونحركه معاها */
+var prevR=null;
+function selEnd(){prevR=null;document.querySelectorAll("#pv .tl").forEach(function(d){var e=d.querySelector(".eoc");if(e){d.appendChild(e);d.classList.remove("selecting")}})}
+document.addEventListener("selectionchange",function(){var s=getSelection();if(!s.rangeCount||s.isCollapsed){selEnd();return}
+var r=s.getRangeAt(0),start=prevR&&(r.compareBoundaryPoints(Range.END_TO_END,prevR)===0||r.compareBoundaryPoints(Range.START_TO_END,prevR)===0),a=start?r.startContainer:r.endContainer;
+if(a.nodeType===3)a=a.parentNode;
+if(!start&&r.endOffset===0&&a.tagName==="SPAN"){while(a&&!a.previousSibling&&!a.classList.contains("tl"))a=a.parentNode;if(a&&a.previousSibling)a=a.previousSibling}
+var d=a&&a.parentNode&&a.parentNode.closest?a.parentNode.closest("#pv .tl"):null,e=d&&d.querySelector(".eoc");
+if(e&&a!==e){d.classList.add("selecting");a.parentNode.insertBefore(e,start?a:a.nextSibling)}
+prevR=r.cloneRange()});
 
 
 /* ===== البحث جوه الملف ===== */
