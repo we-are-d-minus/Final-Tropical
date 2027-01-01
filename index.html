@@ -1208,12 +1208,12 @@ html.slp #pv{--pb:#17130e;--ps:#241d15;--pf:#ecd9bd;--pd:#b9a184;--pl:rgba(236,2
 #pv .pg{position:relative;isolation:isolate;margin:0 auto 10px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.35)}
 #pv .pg canvas{position:absolute;inset:0;width:100%;height:100%}
 #pv .pg canvas.hlc{mix-blend-mode:multiply}
-#pv .pg .tl{position:absolute;inset:0;overflow:hidden;z-index:2;line-height:1;text-align:left;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-#pv .pg .tl span,#pv .pg .tl br{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text;-webkit-user-select:text;user-select:text}
-#pv .pg .tl span{z-index:1}
-#pv .pg .tl .eoc{display:block;position:absolute;left:0;right:0;top:100%;bottom:0;z-index:0;cursor:default;-webkit-user-select:none;user-select:none}
-#pv .pg .tl.selecting .eoc{top:0}
-#pv .pg .tl ::selection{background:rgba(30,107,255,.35)}
+#pv .pg .tl{position:absolute;inset:0;overflow:hidden;z-index:2;line-height:1;text-align:left;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#pv .pg .tl span,#pv .pg .tl br{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:pointer}
+#pv .pg .tl .pkm{position:absolute;background:rgba(30,107,255,.3);pointer-events:none}
+#pv .pkbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:8px;padding:8px;border-radius:14px;background:#111a2b;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#pv .pkbar[hidden]{display:none}
+#pv .pkbar button{border:0;border-radius:10px;padding:10px 20px;background:#fff;color:#111a2b;font-weight:700;font-size:15px}
 #pv.night .pg canvas.hlc{mix-blend-mode:normal;opacity:.45}
 #pv.night .pg{background:#111}
 #pv.night .pg canvas:first-child,#pv.night .tn canvas{filter:invert(.9) hue-rotate(180deg)}
@@ -1321,19 +1321,24 @@ mk("span","sep",opts);
 function mark(){for(var t in tools)tools[t].classList.toggle("on",t===tool);var p=pick[tool];opts.hidden=!p;if(p){cols.forEach(function(b){b.firstChild.style.background=tool==="hl"?HL[b.dataset.c]:b.dataset.c});cols.forEach(function(b){b.classList.toggle("on",b.dataset.c===p.c)});szs.forEach(function(b,n){b.classList.toggle("on",n===p.s)})}bu.disabled=!undoS.length;br.disabled=!redoS.length}
 function setTool(t){tool=t;mark();o.classList.toggle("opt",!!pick[t]);if(t!=="hand")setFull(false);pages.forEach(function(p){p.top.style.touchAction=t==="hand"?"pan-x pan-y":"none";textLayer(p)})}
 /* طبقة نص شفافة فوق الصفحة عشان التحديد والنسخ، بتظهر مع أداة "تحديد النص" بس */
-function textLayer(p){if(p.tl){p.tl.remove();p.tl=null}if(tool!=="sel"||!p.live||!p.pg)return;
-var d=p.tl=document.createElement("div"),n=p.n;d.className="tl";d.dir="ltr";d.style.setProperty("--scale-factor",p.el.clientWidth/p.pg.getViewport({scale:1}).width);p.el.appendChild(d);
-p.pg.getTextContent().then(function(tc){if(p.tl!==d||p.n!==n)return;pdfjsLib.renderTextLayer({textContentSource:tc,container:d,viewport:p.pg.getViewport({scale:p.el.clientWidth/p.pg.getViewport({scale:1}).width})}).promise.then(function(){var e=document.createElement("div");e.className="eoc";d.appendChild(e)})}).catch(function(){})}
-/* من غير ده التحديد بينط لآخر الصفحة لما الصباع يعدي على فراغ: بنحط حاجز ورا آخر كلمة متحددة ونحركه معاها */
-var prevR=null;
-function selEnd(){prevR=null;document.querySelectorAll("#pv .tl").forEach(function(d){var e=d.querySelector(".eoc");if(e){d.appendChild(e);d.classList.remove("selecting")}})}
-document.addEventListener("selectionchange",function(){var s=getSelection();if(!s.rangeCount||s.isCollapsed){selEnd();return}
-var r=s.getRangeAt(0),start=prevR&&(r.compareBoundaryPoints(Range.END_TO_END,prevR)===0||r.compareBoundaryPoints(Range.START_TO_END,prevR)===0),a=start?r.startContainer:r.endContainer;
-if(a.nodeType===3)a=a.parentNode;
-if(!start&&r.endOffset===0&&a.tagName==="SPAN"){while(a&&!a.previousSibling&&!a.classList.contains("tl"))a=a.parentNode;if(a&&a.previousSibling)a=a.previousSibling}
-var d=a&&a.parentNode&&a.parentNode.closest?a.parentNode.closest("#pv .tl"):null,e=d&&d.querySelector(".eoc");
-if(e&&a!==e){d.classList.add("selecting");a.parentNode.insertBefore(e,start?a:a.nextSibling)}
-prevR=r.cloneRange()});
+function textLayer(p){if(pk&&(tool!=="sel"||pk.d===p.tl))pkClear();if(p.tl){p.tl.remove();p.tl=null}if(tool!=="sel"||!p.live||!p.pg)return;
+var d=p.tl=document.createElement("div"),n=p.n;d.className="tl";d.dir="ltr";d.onclick=function(ev){pkTap(d,ev)};d.style.setProperty("--scale-factor",p.el.clientWidth/p.pg.getViewport({scale:1}).width);p.el.appendChild(d);
+p.pg.getTextContent().then(function(tc){if(p.tl!==d||p.n!==n)return;pdfjsLib.renderTextLayer({textContentSource:tc,container:d,viewport:p.pg.getViewport({scale:p.el.clientWidth/p.pg.getViewport({scale:1}).width})}).promise}).catch(function(){})}
+/* تحديد بالدوس: دوسة على أول كلمة ودوسة على آخر كلمة، من غير علامات السحب بتاعت الموبايل */
+var pk=null,pkBar=null;
+function pkClear(){document.querySelectorAll("#pv .pkm").forEach(function(e){e.remove()});if(pkBar)pkBar.hidden=true;pk=null}
+function wordAt(sp,x,y){var t=sp.firstChild,re=/\S+/g,m,best=null,bd=1e9;if(!t||t.nodeType!==3)return;
+while((m=re.exec(t.data))){var r=document.createRange();r.setStart(t,m.index);r.setEnd(t,re.lastIndex);var q=r.getBoundingClientRect(),dx=Math.max(q.left-x,0,x-q.right);if(dx<bd){bd=dx;best=[m.index,re.lastIndex]}}return best}
+function pkTap(d,ev){var sp=ev.target;if(sp.tagName!=="SPAN")return;var w=wordAt(sp,ev.clientX,ev.clientY);if(!w)return;
+var all=Array.prototype.slice.call(d.querySelectorAll("span")),h={n:all.indexOf(sp),s:w[0],e:w[1]},first=pk&&pk.d===d&&!pk.done?pk.first:null;pkClear();
+var x=first||h,y=h;if(y.n<x.n||(y.n===x.n&&y.s<x.s)){var z=x;x=y;y=z}
+var out=[],base=d.getBoundingClientRect();
+for(var i=x.n;i<=y.n;i++){var t=all[i].firstChild;if(!t||t.nodeType!==3)continue;var from=i===x.n?x.s:0,to=i===y.n?y.e:t.data.length;out.push(t.data.slice(from,to));
+var r=document.createRange();r.setStart(t,from);r.setEnd(t,to);Array.prototype.forEach.call(r.getClientRects(),function(c){var m=document.createElement("i");m.className="pkm";m.style.cssText="left:"+(c.left-base.left)+"px;top:"+(c.top-base.top)+"px;width:"+c.width+"px;height:"+c.height+"px";d.appendChild(m)})}
+pk={d:d,first:h,done:!!first,text:out.join("\n")};pkShow()}
+function pkShow(){if(!pkBar){pkBar=document.createElement("div");pkBar.className="pkbar";o.appendChild(pkBar);
+[["نسخ",function(b){var t=pk&&pk.text;if(!t)return;var ok=function(){b.textContent="اتنسخ ✓"},old=function(){var a=document.createElement("textarea");a.value=t;o.appendChild(a);a.select();if(document.execCommand("copy"))ok();a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()}],["إلغاء",pkClear]].forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k[0];b.onclick=function(){k[1](b)};pkBar.appendChild(b)})}
+pkBar.firstChild.textContent="نسخ";pkBar.hidden=false}
 
 
 /* ===== البحث جوه الملف ===== */
@@ -1464,7 +1469,7 @@ function showPage(){if(pages.length)pn.textContent=(current().i+1)+" / "+pages.l
 function goTo(i){var p=pages[i];if(p){sc.scrollTop+=p.el.getBoundingClientRect().top-sc.getBoundingClientRect().top-6;showPage()}}
 function resume(){var i=0;try{i=+localStorage.getItem(KEY+"-pdfpos-"+ver)||0}catch(e){}if(i>0&&i<pages.length){goTo(i);toast("كمّلنا من صفحة "+(i+1))}}
 var st1=0;sc.addEventListener("scroll",function(){clearTimeout(st1);st1=setTimeout(function(){if(!pages.length)return;showPage();try{localStorage.setItem(KEY+"-pdfpos-"+ver,current().i)}catch(e){}},120)});
-function free(p){if(p.tl){p.tl.remove();p.tl=null}if(p.task){p.task.cancel();p.task=null}p.live=false;p.n++;p.base.width=p.base.height=p.hl.width=p.hl.height=p.top.width=p.top.height=0}
+function free(p){if(pk&&pk.d===p.tl)pkClear();if(p.tl){p.tl.remove();p.tl=null}if(p.task){p.task.cancel();p.task=null}p.live=false;p.n++;p.base.width=p.base.height=p.hl.width=p.hl.height=p.top.width=p.top.height=0}
 function renderPg(p){if(p.live)return;p.live=true;var n=++p.n;getPg(p).then(function(){if(p.live&&p.n===n)rend(p)}).catch(function(){})}
 function rend(p){var W=p.el.clientWidth,d=Math.min(window.devicePixelRatio||1,2),one=p.pg.getViewport({scale:1}).width;
 d=Math.min(d,2200/W);var v=p.pg.getViewport({scale:W*d/one});
